@@ -1,94 +1,169 @@
 import { expect, test } from "@playwright/test";
+import fs from "fs";
 import path from "path";
 
-const SCREENSHOTS_DIR = path.resolve(__dirname, "../../screenshots");
+const AFTER_SCREENSHOTS_DIR = path.resolve(__dirname, "../../screenshots/after");
 
-test.describe("SuperKalam Growth Lab End-to-End Verification", () => {
-  test("Desktop complete walkthrough across all core modules & screenshot capture", async ({
+test.describe("GrowthLab Redesigned UI End-to-End Verification", () => {
+  test("Walkthrough across all 16 modules, responsive viewports, themes, drawers & after screenshots", async ({
     page,
   }, testInfo) => {
+    fs.mkdirSync(AFTER_SCREENSHOTS_DIR, { recursive: true });
     const isMobile = testInfo.project.name.includes("mobile");
 
-    // 1. Executive Growth Overview
+    const consoleErrors: string[] = [];
+    const pageErrors: string[] = [];
+    page.on("console", (msg) => {
+      if (msg.type() === "error") {
+        consoleErrors.push(msg.text());
+      }
+    });
+    page.on("pageerror", (err) => {
+      pageErrors.push(String(err));
+    });
+
+    // 1. Overview (Dark + Light + Scale Switchers + Expandable Secondary KPIs)
     await page.goto("/");
-    await expect(page.getByText("Executive Growth Overview")).toBeVisible();
-    await expect(page.getByText("Total Visitors")).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole("heading", { name: "Growth overview" })).toBeVisible();
+    await expect(page.getByText("Growth Opportunity")).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText("Total Visitors").first()).toBeVisible({ timeout: 15000 });
     await expect(
       page.getByText(isMobile ? "DEMO MODE" : "DEMO MODE · SYNTHETIC DATA", { exact: true })
     ).toBeVisible();
 
-    if (!isMobile) {
+    if (isMobile) {
       await page.screenshot({
-        path: path.join(SCREENSHOTS_DIR, "01-overview-desktop.png"),
-        fullPage: true,
-      });
-    } else {
-      await page.screenshot({
-        path: path.join(SCREENSHOTS_DIR, "08-overview-mobile.png"),
+        path: path.join(AFTER_SCREENSHOTS_DIR, "08-overview-mobile.png"),
         fullPage: false,
       });
-    }
 
-    // Switch filter to Last 7d and back
-    await page.getByRole("button", { name: "Last 7d" }).click();
-    await expect(page.getByText("Total Visitors")).toBeVisible({ timeout: 10000 });
+      // Mobile zero-overflow & navigation drawer check
+      const overflow390 = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth
+      );
+      expect(overflow390).toBe(false);
 
-    if (isMobile) {
-      // Test mobile navigation drawer
       await page.getByLabel("Open navigation menu").click();
       await expect(page.getByRole("link", { name: "UPSC Assessment" })).toBeVisible();
       await page.getByRole("link", { name: "UPSC Assessment" }).click();
-      await expect(page.getByText("Benchmark Your UPSC Prelims Readiness in 5 Minutes")).toBeVisible();
+      await expect(
+        page.getByText("Benchmark Your UPSC Prelims Readiness in 5 Minutes")
+      ).toBeVisible();
+      expect(pageErrors).toEqual([]);
+      expect(consoleErrors).toEqual([]);
       return;
     }
 
+    // Desktop Overview screenshot (above the fold + full page)
+    await page.screenshot({
+      path: path.join(AFTER_SCREENSHOTS_DIR, "01-overview-desktop.png"),
+      fullPage: true,
+    });
+
+    // Toggle metric scale buttons & expand all 16 secondary metrics
+    const scaleGroup = page.getByRole("group", { name: "Trend chart metric scale" });
+    await scaleGroup.getByRole("button", { name: "Dual Scale", exact: true }).click();
+    await scaleGroup.getByRole("button", { name: "Visitors", exact: true }).click();
+    await scaleGroup.getByRole("button", { name: "Signups & Activated", exact: true }).click();
+
+    await page.getByRole("button", { name: /View all metrics/i }).click();
+    await expect(page.getByText("Avg Daily Active Users")).toBeVisible();
+    await page.getByRole("button", { name: /Hide secondary metrics/i }).click();
+
+    // Test Command Palette (Ctrl+K)
+    await page.keyboard.press("Control+k");
+    await expect(page.getByRole("dialog", { name: "Command palette" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog", { name: "Command palette" })).toBeHidden();
+
+    // Test Guided Founder Demo drawer
+    await page.getByRole("button", { name: /Founder Demo/i }).click();
+    await expect(page.getByText("GrowthLab — Guided Founder Demo")).toBeVisible();
+    await page.getByRole("button", { name: "Close drawer" }).click();
+
+    // Light Theme toggle screenshot & restore Dark mode
+    await page.getByLabel("Switch to light mode").click();
+    await page.waitForTimeout(150);
+    await page.screenshot({
+      path: path.join(AFTER_SCREENSHOTS_DIR, "01b-overview-light.png"),
+      fullPage: false,
+    });
+    await page.getByLabel("Switch to dark mode").click();
+
+    // Multi-viewport responsive check across 375, 390, 768, 1024, 1440, 1920px on Overview
+    for (const width of [375, 390, 768, 1024, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      const hasOverflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth
+      );
+      expect(hasOverflow, `Horizontal overflow detected at width ${width}px`).toBe(false);
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
+
+    // Switch Overview window filter 7d -> 30d
+    await page.getByRole("button", { name: "7d", exact: true }).first().click();
+    await expect(page.getByText("Total Visitors").first()).toBeVisible({ timeout: 10000 });
+    await page.getByRole("button", { name: "30d", exact: true }).first().click();
+
     // 2. Growth Analytics & Unit Economics
     await page.goto("/analytics");
-    await expect(page.getByText("Growth Analytics & Unit Economics")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Growth analytics & unit economics" })
+    ).toBeVisible();
     await expect(page.getByText("Active Synthetic MRR")).toBeVisible({ timeout: 10000 });
 
-    // 3. Acquisition & UTM Builder
+    // 3. Acquisition & UTM Lab
     await page.goto("/acquisition");
-    await expect(page.getByText("Acquisition Analytics & UTM Lab")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Acquisition & UTM lab" })).toBeVisible();
     await expect(page.getByText("Organic Search").first()).toBeVisible({ timeout: 10000 });
     await expect(page.getByText("Generated Campaign URL")).toBeVisible();
 
     // 4. Retention & Cohorts
     await page.goto("/retention");
-    await expect(page.getByText("Weekly Cohort Retention Heatmap")).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText("Weekly cohort retention heatmap")).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText("≥70%")).toBeVisible();
     await page.screenshot({
-      path: path.join(SCREENSHOTS_DIR, "02-retention-cohorts.png"),
+      path: path.join(AFTER_SCREENSHOTS_DIR, "02-retention-cohorts.png"),
       fullPage: true,
     });
 
-    // 5. AARRR Funnel & Simulator
+    // 5. Conversion Funnel & Denominator Transparency + Simulator
     await page.goto("/funnel");
-    await expect(page.getByText("AARRR Conversion Funnel")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Conversion funnel & simulator" })
+    ).toBeVisible();
+    await expect(page.getByText("Funnel Denominator Transparency Check")).toBeVisible({
+      timeout: 10000,
+    });
+    await expect(page.getByText("Denominator: Referrals / Activated Users")).toBeVisible();
     await expect(page.getByText("PROJECTION — SYNTHETIC SIMULATION, NOT ACTUAL RESULTS")).toBeVisible({
       timeout: 10000,
     });
-
-    // 6. AI Content Studio
-    await page.goto("/content-studio");
-    await expect(page.getByRole("heading", { name: "AI Content Studio" }).first()).toBeVisible();
-    await page.getByRole("button", { name: "Generate Draft" }).click();
-    await expect(page.getByText("Editorial Verification Required:")).toBeVisible({ timeout: 15000 });
     await page.screenshot({
-      path: path.join(SCREENSHOTS_DIR, "03-content-studio.png"),
+      path: path.join(AFTER_SCREENSHOTS_DIR, "02b-conversion-funnel.png"),
       fullPage: true,
     });
 
-    // 7. UPSC Readiness Assessment E2E -> Study Plan handoff
+    // 6. AI Content Studio (3-Column Workspace)
+    await page.goto("/content-studio");
+    await expect(page.getByRole("heading", { name: "AI content studio", level: 2 })).toBeVisible();
+    await page.getByRole("button", { name: "Generate Draft", exact: true }).click();
+    await expect(page.getByText("Editorial Verification Required:")).toBeVisible({ timeout: 15000 });
+    await page.screenshot({
+      path: path.join(AFTER_SCREENSHOTS_DIR, "03-content-studio.png"),
+      fullPage: true,
+    });
+
+    // 7. UPSC Assessment -> Study Plan handoff
     await page.goto("/assessment");
     await expect(page.getByText("Benchmark Your UPSC Prelims Readiness in 5 Minutes")).toBeVisible();
-    await page.getByRole("button", { name: "Start Free Readiness Assessment" }).click();
+    await page.getByRole("button", { name: "Start Free Readiness Assessment", exact: true }).click();
     await expect(page.getByText("Question 1 / 14")).toBeVisible({ timeout: 10000 });
     await page.screenshot({
-      path: path.join(SCREENSHOTS_DIR, "04-upsc-assessment-quiz.png"),
+      path: path.join(AFTER_SCREENSHOTS_DIR, "04-upsc-assessment-quiz.png"),
       fullPage: false,
     });
 
-    // Answer all 14 questions cleanly
     for (let i = 0; i < 14; i++) {
       const firstOption = page.locator("button:has(span:text-is('A'))").first();
       await firstOption.click();
@@ -100,57 +175,76 @@ test.describe("SuperKalam Growth Lab End-to-End Verification", () => {
     }
     await expect(page.getByText(/Readiness Score:/i)).toBeVisible({ timeout: 15000 });
     await page.getByRole("link", { name: /Generate 7-Day Study Plan/i }).click();
-    await expect(page.getByRole("heading", { name: "AI Study Plan Generator" }).first()).toBeVisible({ timeout: 10000 });
+    await expect(page.getByRole("heading", { name: "Study plan generator", level: 2 })).toBeVisible({
+      timeout: 10000,
+    });
     await page.getByRole("button", { name: /Generate 7-Day Plan/i }).click();
-    await expect(page.getByText("Weekly Objectives")).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText("Weekly objectives")).toBeVisible({ timeout: 10000 });
 
-    // 8. Growth Experiments (ICE + Kanban + Table)
+    // 8. Growth Experiments (Drawer + Kanban + Table)
     await page.goto("/experiments");
-    await expect(page.getByText("Free UPSC readiness assessment")).toBeVisible({ timeout: 10000 });
-    await page.getByRole("button", { name: "Kanban" }).click();
-    await expect(page.getByRole("heading", { name: "Proposed" })).toBeVisible();
+    await expect(page.getByText("Free UPSC readiness assessment").first()).toBeVisible({ timeout: 10000 });
+    await page.getByRole("button", { name: /Free UPSC readiness assessment/i }).first().click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.getByRole("button", { name: "Close drawer", exact: true }).click();
+    await page.getByRole("button", { name: "Kanban", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Proposed", exact: true })).toBeVisible();
     await page.screenshot({
-      path: path.join(SCREENSHOTS_DIR, "05-experiments-kanban.png"),
+      path: path.join(AFTER_SCREENSHOTS_DIR, "05-experiments-kanban.png"),
       fullPage: true,
     });
 
     // 9. A/B Testing Lab
     await page.goto("/ab-testing");
+    await expect(page.getByRole("heading", { name: "A/B testing lab", level: 2 })).toBeVisible();
     await expect(page.getByText("Statistically Significant Result")).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText("0.00pp (No Effect)")).toBeVisible();
     await page.screenshot({
-      path: path.join(SCREENSHOTS_DIR, "06-ab-testing-lab.png"),
+      path: path.join(AFTER_SCREENSHOTS_DIR, "06-ab-testing-lab.png"),
       fullPage: true,
     });
 
     // 10. Growth Copilot
     await page.goto("/copilot");
-    await page.getByRole("button", { name: "Which acquisition channel performs best?" }).click();
-    await expect(page.getByText(/Channel Performance Summary/i)).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole("heading", { name: "AI growth copilot", level: 2 })).toBeVisible();
+    await page.getByRole("button", { name: "Which acquisition channel performs best?", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Ask", exact: true })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText(/Channel Performance Summary/i).first()).toBeVisible({ timeout: 15000 });
     await page.screenshot({
-      path: path.join(SCREENSHOTS_DIR, "07-growth-copilot.png"),
+      path: path.join(AFTER_SCREENSHOTS_DIR, "07-growth-copilot.png"),
       fullPage: true,
     });
 
-    // 11-16: Competitor Intelligence, Strategy, Automations, Reports, Settings
+    // 11-16: Competitors, Strategy, Automations, Reports, Settings
     await page.goto("/competitors");
-    await expect(page.getByText("Competitor Intelligence Matrix")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Competitor intelligence", level: 2 })).toBeVisible();
     await expect(page.getByText("Vision IAS").first()).toBeVisible({ timeout: 10000 });
 
     await page.goto("/strategy");
-    await expect(page.getByText("SuperKalam Growth Teardown & Strategy")).toBeVisible();
-    await expect(page.getByText("1. Executive Summary")).toBeVisible({ timeout: 10000 });
+    await expect(page.getByRole("heading", { name: "Growth strategy & teardown", level: 2 })).toBeVisible();
+    await expect(page.getByText("1. Strategic Thesis: Diagnostic Value Before Signup")).toBeVisible({
+      timeout: 10000,
+    });
+    await expect(page.getByText("Signup friction reduction").first()).toBeVisible({ timeout: 10000 });
+    await page.screenshot({
+      path: path.join(AFTER_SCREENSHOTS_DIR, "09-strategy-editorial.png"),
+      fullPage: true,
+    });
 
     await page.goto("/automations");
-    await expect(page.getByText("n8n Growth Automations")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Growth automations", level: 2 })).toBeVisible();
     await expect(page.getByText("Content Generation Pipeline")).toBeVisible({ timeout: 10000 });
 
     await page.goto("/reports");
-    await expect(page.getByText("Growth Reports & Exports")).toBeVisible();
-    await page.getByRole("button", { name: "Generate Report" }).click();
+    await expect(page.getByRole("heading", { name: "Growth reports & exports", level: 2 })).toBeVisible();
+    await page.getByRole("button", { name: "Generate Report", exact: true }).click();
     await expect(page.getByText("1. Executive KPI Summary")).toBeVisible({ timeout: 15000 });
 
     await page.goto("/settings");
-    await expect(page.getByText("Local Ollama AI Connection")).toBeVisible();
-    await expect(page.getByText("Active AI Mode")).toBeVisible({ timeout: 10000 });
+    await expect(page.getByRole("heading", { name: "Workspace settings", level: 2 })).toBeVisible();
+    await expect(page.getByText("Active AI mode")).toBeVisible({ timeout: 10000 });
+
+    expect(pageErrors, `Uncaught page errors: ${pageErrors.join("; ")}`).toEqual([]);
+    expect(consoleErrors, `Console errors: ${consoleErrors.join("; ")}`).toEqual([]);
   });
 });

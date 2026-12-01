@@ -17,8 +17,9 @@ import {
 import { ShieldCheck } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { cn } from "@/lib/utils";
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/primitives";
-import { DashboardSkeleton, ErrorState, SyntheticDataBanner } from "@/components/ui/StateBanners";
+import { CHART_THEME, TOOLTIP_STYLE } from "@/components/charts/AnalyticsCharts";
+import { Badge, Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/primitives";
+import { DashboardSkeleton, ErrorState, PageHeader } from "@/components/ui/StateBanners";
 
 interface RetentionData {
   is_synthetic_data: boolean;
@@ -45,12 +46,12 @@ interface RetentionData {
 }
 
 function heatCellColor(val: number | null): string {
-  if (val === null) return "bg-muted/20 text-muted-foreground";
-  if (val >= 70) return "bg-emerald-500/80 text-white";
-  if (val >= 45) return "bg-emerald-500/55 text-foreground";
-  if (val >= 28) return "bg-emerald-500/35 text-foreground";
+  if (val === null) return "bg-elevated/30 text-muted-foreground";
+  if (val >= 70) return "bg-emerald-500/75 text-white";
+  if (val >= 45) return "bg-emerald-500/45 text-foreground";
+  if (val >= 28) return "bg-emerald-500/25 text-foreground";
   if (val >= 15) return "bg-amber-500/25 text-foreground";
-  return "bg-rose-500/20 text-foreground";
+  return "bg-rose-500/25 text-foreground";
 }
 
 export default function RetentionPage() {
@@ -78,31 +79,28 @@ export default function RetentionPage() {
 
   return (
     <div className="space-y-6">
-      <SyntheticDataBanner
-        title="Retention & Cohort Telemetry (Synthetic Events)"
-        subtitle="Computed directly from timestamped synthetic study_session and signup_completed events in SQLite."
+      <PageHeader
+        title="Retention & cohort analytics"
+        description="DAU/WAU/MAU stickiness, D1/D7/D30 return decay, weekly cohort heatmaps, and non-manipulative retention levers."
+        actions={
+          <div className="inline-flex rounded-lg border border-border bg-surface p-0.5">
+            {[14, 30, 60].map((d) => (
+              <button
+                key={d}
+                type="button"
+                onClick={() => setPeriodDays(d)}
+                className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+                  periodDays === d
+                    ? "bg-primary text-white"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {d}d
+              </button>
+            ))}
+          </div>
+        }
       />
-
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-bold tracking-tight">Retention &amp; Cohort Analytics</h2>
-          <p className="text-xs text-muted-foreground">
-            DAU/WAU/MAU trends, D1/D7/D30 curve, weekly cohort heatmap, and non-manipulative retention levers.
-          </p>
-        </div>
-        <div className="flex gap-2">
-          {[14, 30, 60].map((d) => (
-            <Button
-              key={d}
-              size="sm"
-              variant={periodDays === d ? "default" : "outline"}
-              onClick={() => setPeriodDays(d)}
-            >
-              Last {d}d
-            </Button>
-          ))}
-        </div>
-      </div>
 
       {loading && <DashboardSkeleton />}
       {!loading && error && <ErrorState message={error} onRetry={() => load(periodDays)} />}
@@ -110,37 +108,50 @@ export default function RetentionPage() {
       {!loading && !error && data && (
         <>
           <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-6">
-            <Card><CardContent className="p-3.5"><div className="text-[11px] text-muted-foreground">D1 Retention</div><div className="mt-1 text-xl font-bold">{data.d1_retention_pct.toFixed(1)}%</div></CardContent></Card>
-            <Card><CardContent className="p-3.5"><div className="text-[11px] text-muted-foreground">D7 Retention</div><div className="mt-1 text-xl font-bold">{data.d7_retention_pct.toFixed(1)}%</div></CardContent></Card>
-            <Card><CardContent className="p-3.5"><div className="text-[11px] text-muted-foreground">D30 Retention</div><div className="mt-1 text-xl font-bold">{data.d30_retention_pct.toFixed(1)}%</div></CardContent></Card>
-            <Card><CardContent className="p-3.5"><div className="text-[11px] text-muted-foreground">DAU / MAU</div><div className="mt-1 text-xl font-bold">{data.dau_mau_stickiness_pct.toFixed(1)}%</div></CardContent></Card>
-            <Card><CardContent className="p-3.5"><div className="text-[11px] text-muted-foreground">Latest WAU / MAU</div><div className="mt-1 text-xl font-bold">{data.wau_latest} / {data.mau_latest}</div></CardContent></Card>
-            <Card><CardContent className="p-3.5"><div className="text-[11px] text-muted-foreground">Period Churn</div><div className="mt-1 text-xl font-bold">{data.churn_rate_pct.toFixed(1)}%</div></CardContent></Card>
+            {[
+              ["D1 Retention", `${data.d1_retention_pct.toFixed(1)}%`],
+              ["D7 Retention", `${data.d7_retention_pct.toFixed(1)}%`],
+              ["D30 Retention", `${data.d30_retention_pct.toFixed(1)}%`],
+              ["DAU / MAU", `${data.dau_mau_stickiness_pct.toFixed(1)}%`],
+              ["Latest WAU / MAU", `${data.wau_latest} / ${data.mau_latest}`],
+              ["Period Churn", `${data.churn_rate_pct.toFixed(1)}%`],
+            ].map(([label, val]) => (
+              <Card key={label}>
+                <CardContent className="p-4">
+                  <div className="text-[11px] text-muted-foreground">{label}</div>
+                  <div className="mt-1.5 text-xl font-semibold tabular-nums">{val}</div>
+                </CardContent>
+              </Card>
+            ))}
           </div>
 
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
             <Card>
               <CardHeader>
-                <CardTitle>DAU, WAU &amp; MAU Active Learner Trends</CardTitle>
+                <CardTitle>DAU, WAU &amp; MAU active learner trends</CardTitle>
                 <CardDescription>Distinct active learners computed from timestamped events</CardDescription>
               </CardHeader>
               <CardContent className="h-72">
                 <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={data.active_user_trends}>
-                    <CartesianGrid strokeDasharray="3 3" opacity={0.15} />
-                    <XAxis dataKey="date" tick={{ fontSize: 10 }} tickFormatter={(v) => v.slice(5)} />
-                    <YAxis tick={{ fontSize: 11 }} />
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: "hsl(var(--card))",
-                        borderColor: "hsl(var(--border))",
-                        borderRadius: "0.75rem",
-                        fontSize: "12px",
-                      }}
+                  <AreaChart data={data.active_user_trends} margin={{ top: 6, right: 8, left: -12, bottom: 0 }}>
+                    <CartesianGrid vertical={false} stroke={CHART_THEME.gridStroke} strokeOpacity={0.45} />
+                    <XAxis
+                      dataKey="date"
+                      tick={{ fontSize: 11, fill: CHART_THEME.axisText }}
+                      tickLine={false}
+                      axisLine={false}
+                      tickFormatter={(v) => v.slice(5)}
+                      minTickGap={24}
                     />
-                    <Area type="monotone" dataKey="mau" name="MAU" stroke="#6366f1" fill="#6366f1" fillOpacity={0.12} isAnimationActive={false} />
-                    <Area type="monotone" dataKey="wau" name="WAU" stroke="#10b981" fill="#10b981" fillOpacity={0.18} isAnimationActive={false} />
-                    <Area type="monotone" dataKey="dau" name="DAU" stroke="#f59e0b" fill="#f59e0b" fillOpacity={0.22} isAnimationActive={false} />
+                    <YAxis
+                      tick={{ fontSize: 11, fill: CHART_THEME.axisText }}
+                      tickLine={false}
+                      axisLine={false}
+                    />
+                    <Tooltip contentStyle={TOOLTIP_STYLE} />
+                    <Area type="monotone" dataKey="mau" name="MAU" stroke={CHART_THEME.indigo} fill={CHART_THEME.indigo} fillOpacity={0.12} isAnimationActive={false} />
+                    <Area type="monotone" dataKey="wau" name="WAU" stroke={CHART_THEME.emerald} fill={CHART_THEME.emerald} fillOpacity={0.16} isAnimationActive={false} />
+                    <Area type="monotone" dataKey="dau" name="DAU" stroke={CHART_THEME.amber} fill={CHART_THEME.amber} fillOpacity={0.18} isAnimationActive={false} />
                   </AreaChart>
                 </ResponsiveContainer>
               </CardContent>
@@ -148,35 +159,67 @@ export default function RetentionPage() {
 
             <Card>
               <CardHeader>
-                <CardTitle>N-Day Retention Decay Curve (D0 → D45)</CardTitle>
+                <CardTitle>N-day retention decay curve (D0 → D45)</CardTitle>
                 <CardDescription>Percentage of eligible signups returning on Day N</CardDescription>
               </CardHeader>
               <CardContent className="h-72">
                 <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={data.retention_curve}>
-                    <CartesianGrid strokeDasharray="3 3" opacity={0.15} />
-                    <XAxis dataKey="day" tick={{ fontSize: 11 }} />
-                    <YAxis unit="%" domain={[0, 100]} tick={{ fontSize: 11 }} />
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: "hsl(var(--card))",
-                        borderColor: "hsl(var(--border))",
-                        borderRadius: "0.75rem",
-                        fontSize: "12px",
-                      }}
+                  <LineChart data={data.retention_curve} margin={{ top: 6, right: 8, left: -12, bottom: 0 }}>
+                    <CartesianGrid vertical={false} stroke={CHART_THEME.gridStroke} strokeOpacity={0.45} />
+                    <XAxis
+                      dataKey="day"
+                      tick={{ fontSize: 11, fill: CHART_THEME.axisText }}
+                      tickLine={false}
+                      axisLine={false}
                     />
-                    <Line type="monotone" dataKey="retention_pct" name="Retention (%)" stroke="#10b981" strokeWidth={2.5} isAnimationActive={false} />
+                    <YAxis
+                      unit="%"
+                      domain={[0, 100]}
+                      tick={{ fontSize: 11, fill: CHART_THEME.axisText }}
+                      tickLine={false}
+                      axisLine={false}
+                    />
+                    <Tooltip contentStyle={TOOLTIP_STYLE} />
+                    <Line
+                      type="monotone"
+                      dataKey="retention_pct"
+                      name="Retention (%)"
+                      stroke={CHART_THEME.emerald}
+                      strokeWidth={2.5}
+                      isAnimationActive={false}
+                    />
                   </LineChart>
                 </ResponsiveContainer>
               </CardContent>
             </Card>
           </div>
 
-          {/* Weekly Cohort Heatmap */}
+          {/* Weekly Cohort Heatmap with Accessible Legend */}
           <Card>
-            <CardHeader>
-              <CardTitle>Weekly Cohort Retention Heatmap (Week 0 – Week 7)</CardTitle>
-              <CardDescription>Share of each weekly signup cohort returning for at least 1 study session in Week +N</CardDescription>
+            <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3">
+              <div>
+                <CardTitle>Weekly cohort retention heatmap (Week 0 – Week 7)</CardTitle>
+                <CardDescription>
+                  Share of each weekly signup cohort returning for ≥1 study session in Week +N
+                </CardDescription>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 text-[10px] text-muted-foreground">
+                <span className="inline-flex items-center gap-1">
+                  <span className="h-2.5 w-2.5 rounded-xs bg-emerald-500/75" /> ≥70%
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="h-2.5 w-2.5 rounded-xs bg-emerald-500/45" /> 45–69%
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="h-2.5 w-2.5 rounded-xs bg-emerald-500/25" /> 28–44%
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="h-2.5 w-2.5 rounded-xs bg-amber-500/25" /> 15–27%
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="h-2.5 w-2.5 rounded-xs bg-rose-500/25" /> &lt;15%
+                </span>
+              </div>
             </CardHeader>
             <CardContent className="overflow-x-auto">
               <table className="w-full text-center text-xs">
@@ -189,16 +232,21 @@ export default function RetentionPage() {
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y">
+                <tbody className="divide-y divide-border">
                   {data.cohort_heatmap.map((row) => (
                     <tr key={row.cohort_week}>
-                      <td className="py-2 pr-3 text-left font-mono text-[11px] font-medium">
+                      <td className="py-2 pr-3 text-left font-mono text-[11px] font-medium text-foreground">
                         {row.cohort_week}
                       </td>
-                      <td className="py-2 px-2 text-muted-foreground">{row.cohort_size}</td>
+                      <td className="py-2 px-2 text-muted-foreground tabular-nums">
+                        {row.cohort_size}
+                      </td>
                       {row.retention_by_week.map((pct, i) => (
                         <td key={i} className="p-1">
                           <div
+                            aria-label={`Cohort ${row.cohort_week} Week +${i}: ${
+                              pct !== null ? `${pct.toFixed(0)}%` : "No data yet"
+                            }`}
                             className={cn(
                               "rounded-md py-1.5 font-medium tabular-nums",
                               heatCellColor(pct)
@@ -218,24 +266,17 @@ export default function RetentionPage() {
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
             <Card>
               <CardHeader>
-                <CardTitle>Study Engagement Duration Distribution</CardTitle>
+                <CardTitle>Study engagement duration</CardTitle>
                 <CardDescription>Average minutes per study session across signed-up learners</CardDescription>
               </CardHeader>
               <CardContent className="h-64">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={data.engagement_distribution}>
-                    <CartesianGrid strokeDasharray="3 3" opacity={0.15} />
-                    <XAxis dataKey="bucket" tick={{ fontSize: 11 }} />
-                    <YAxis tick={{ fontSize: 11 }} />
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: "hsl(var(--card))",
-                        borderColor: "hsl(var(--border))",
-                        borderRadius: "0.75rem",
-                        fontSize: "12px",
-                      }}
-                    />
-                    <Bar dataKey="users" name="Learners" fill="#6366f1" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+                  <BarChart data={data.engagement_distribution} margin={{ top: 6, right: 8, left: -12, bottom: 0 }}>
+                    <CartesianGrid vertical={false} stroke={CHART_THEME.gridStroke} strokeOpacity={0.45} />
+                    <XAxis dataKey="bucket" tick={{ fontSize: 11, fill: CHART_THEME.axisText }} tickLine={false} axisLine={false} />
+                    <YAxis tick={{ fontSize: 11, fill: CHART_THEME.axisText }} tickLine={false} axisLine={false} />
+                    <Tooltip contentStyle={TOOLTIP_STYLE} />
+                    <Bar dataKey="users" name="Learners" fill={CHART_THEME.indigoSolid} radius={[4, 4, 0, 0]} isAnimationActive={false} />
                   </BarChart>
                 </ResponsiveContainer>
               </CardContent>
@@ -243,24 +284,17 @@ export default function RetentionPage() {
 
             <Card>
               <CardHeader>
-                <CardTitle>Study Session Frequency Distribution</CardTitle>
+                <CardTitle>Study session frequency</CardTitle>
                 <CardDescription>Number of completed study sessions per learner</CardDescription>
               </CardHeader>
               <CardContent className="h-64">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={data.session_frequency}>
-                    <CartesianGrid strokeDasharray="3 3" opacity={0.15} />
-                    <XAxis dataKey="frequency" tick={{ fontSize: 11 }} />
-                    <YAxis tick={{ fontSize: 11 }} />
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: "hsl(var(--card))",
-                        borderColor: "hsl(var(--border))",
-                        borderRadius: "0.75rem",
-                        fontSize: "12px",
-                      }}
-                    />
-                    <Bar dataKey="users" name="Learners" fill="#10b981" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+                  <BarChart data={data.session_frequency} margin={{ top: 6, right: 8, left: -12, bottom: 0 }}>
+                    <CartesianGrid vertical={false} stroke={CHART_THEME.gridStroke} strokeOpacity={0.45} />
+                    <XAxis dataKey="frequency" tick={{ fontSize: 11, fill: CHART_THEME.axisText }} tickLine={false} axisLine={false} />
+                    <YAxis tick={{ fontSize: 11, fill: CHART_THEME.axisText }} tickLine={false} axisLine={false} />
+                    <Tooltip contentStyle={TOOLTIP_STYLE} />
+                    <Bar dataKey="users" name="Learners" fill={CHART_THEME.emerald} radius={[4, 4, 0, 0]} isAnimationActive={false} />
                   </BarChart>
                 </ResponsiveContainer>
               </CardContent>
@@ -270,17 +304,17 @@ export default function RetentionPage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <ShieldCheck className="h-4 w-4 text-emerald-500" /> Ethical Retention Interventions (Zero Dark Patterns)
+                <ShieldCheck className="h-4 w-4 text-[#34D399]" /> Ethical retention interventions
               </CardTitle>
               <CardDescription>
-                Designed around aspirant progress &amp; voluntary habits without manipulative streaks or guilt messaging
+                Designed around aspirant progress &amp; voluntary habits without manipulative streaks
               </CardDescription>
             </CardHeader>
             <CardContent className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
               {data.interventions.map((inv, idx) => (
-                <div key={idx} className="rounded-lg border bg-muted/30 p-3.5 text-xs space-y-1.5">
+                <div key={idx} className="rounded-lg border border-border bg-elevated/35 p-3.5 text-xs space-y-2">
                   <div className="font-semibold text-foreground">{inv.title}</div>
-                  <p className="text-muted-foreground">{inv.mechanism}</p>
+                  <p className="text-muted-foreground leading-relaxed">{inv.mechanism}</p>
                   <Badge variant="success" className="text-[10px] whitespace-normal text-left">
                     Guardrail: {inv.ethics_guardrail}
                   </Badge>

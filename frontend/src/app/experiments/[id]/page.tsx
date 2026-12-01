@@ -18,7 +18,7 @@ import {
   Select,
   Textarea,
 } from "@/components/ui/primitives";
-import { DashboardSkeleton, ErrorState } from "@/components/ui/StateBanners";
+import { DashboardSkeleton, ErrorState, PageHeader } from "@/components/ui/StateBanners";
 
 export default function ExperimentDetailPage() {
   const params = useParams<{ id: string }>();
@@ -105,32 +105,39 @@ export default function ExperimentDetailPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex items-center justify-between gap-3">
         <Link
           href="/experiments"
           className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
         >
           <ArrowLeft className="h-3.5 w-3.5" /> Back to Growth Experiments
         </Link>
-        <div className="flex items-center gap-2">
-          <Badge variant="default">
-            ICE: {exp.impact_score * exp.confidence_score * exp.ease_score}
-          </Badge>
-          <Badge variant={exp.status === "Proposed" ? "warning" : "success"}>{exp.status}</Badge>
-          <Button size="sm" variant="destructive" onClick={handleDelete}>
-            <Trash2 className="h-3.5 w-3.5" /> Delete
-          </Button>
-        </div>
       </div>
+
+      <PageHeader
+        title={exp.name}
+        description={
+          exp.is_proposed_only
+            ? "Proposed growth hypothesis — not yet executed on live traffic."
+            : "Active or analyzed experiment record."
+        }
+        actions={
+          <div className="flex items-center gap-2">
+            <Badge variant="default" className="tabular-nums">
+              ICE: {exp.impact_score * exp.confidence_score * exp.ease_score}
+            </Badge>
+            <Badge variant={exp.status === "Proposed" ? "warning" : "success"}>{exp.status}</Badge>
+            <Button size="sm" variant="destructive" onClick={handleDelete}>
+              <Trash2 className="h-3.5 w-3.5" /> Delete
+            </Button>
+          </div>
+        }
+      />
 
       <Card>
         <CardHeader>
-          <CardTitle>{exp.name}</CardTitle>
-          <CardDescription>
-            {exp.is_proposed_only
-              ? "Proposed growth hypothesis — not yet executed on live traffic."
-              : "Active or analyzed experiment record."}
-          </CardDescription>
+          <CardTitle>Hypothesis &amp; scoring configuration</CardTitle>
+          <CardDescription>Edit ICE inputs, owner assumptions, and learnings below</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSave} className="space-y-4 text-xs">
@@ -187,7 +194,7 @@ export default function ExperimentDetailPage() {
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-5 rounded-xl border bg-muted/30 p-3.5">
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-5 rounded-lg border border-border bg-elevated/50 p-3.5 tabular-nums">
               <div>
                 <label className="font-medium">Impact (1-10)</label>
                 <Input

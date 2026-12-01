@@ -16,7 +16,7 @@ import {
   Select,
   Textarea,
 } from "@/components/ui/primitives";
-import { DashboardSkeleton, ErrorState } from "@/components/ui/StateBanners";
+import { DashboardSkeleton, ErrorState, PageHeader } from "@/components/ui/StateBanners";
 
 interface ResearchSource {
   id: number;
@@ -129,18 +129,16 @@ export default function CompetitorsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-xs flex items-center gap-2.5">
-        <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-500" />
-        <span>
-          <strong>Evidence-First Research Policy:</strong> No fabricated student counts, revenues, or unverified pricing. Unconfirmed data uses editable verification templates with explicit source URLs and limitations.
-        </span>
-      </div>
+      <PageHeader
+        title="Competitor intelligence"
+        description="Structured comparison across SuperKalam, Unacademy, Physics Wallah, Testbook, StudyIQ, and Vision IAS."
+      />
 
-      <div>
-        <h2 className="text-xl font-bold tracking-tight">Competitor Intelligence Matrix</h2>
-        <p className="text-xs text-muted-foreground">
-          Structured comparison across SuperKalam, Unacademy, Physics Wallah, Testbook, StudyIQ, and Vision IAS.
-        </p>
+      <div className="flex items-center gap-2.5 rounded-lg border border-border bg-surface px-3.5 py-2 text-xs text-muted-foreground">
+        <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-400" />
+        <span>
+          <strong className="font-medium text-foreground">Evidence-First Research Policy:</strong> No fabricated student counts, revenues, or unverified pricing. Unconfirmed cells use editable templates with explicit source URLs and limitations.
+        </span>
       </div>
 
       {loading && <DashboardSkeleton />}
@@ -152,13 +150,13 @@ export default function CompetitorsPage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Radar className="h-4 w-4 text-primary" /> Landscape Overview
+                <Radar className="h-4 w-4 text-primary" /> Landscape overview
               </CardTitle>
-              <CardDescription>Click any player below to inspect sources or edit research notes</CardDescription>
+              <CardDescription>Select any platform below to inspect logged sources or edit research notes</CardDescription>
             </CardHeader>
             <CardContent className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b text-muted-foreground">
+                <thead className="border-b border-border text-muted-foreground">
                   <tr>
                     <th className="py-2 pr-3 font-medium">Platform</th>
                     <th className="py-2 px-3 font-medium">Positioning</th>
@@ -167,16 +165,16 @@ export default function CompetitorsPage() {
                     <th className="py-2 pl-3 font-medium">Sources</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y">
+                <tbody className="divide-y divide-border">
                   {competitors.map((c) => (
                     <tr
                       key={c.id}
                       onClick={() => setSelected(c)}
-                      className={`cursor-pointer hover:bg-muted/40 ${
-                        selected?.id === c.id ? "bg-primary/8" : ""
+                      className={`cursor-pointer transition-colors hover:bg-elevated/60 ${
+                        selected?.id === c.id ? "bg-primary/10" : ""
                       }`}
                     >
-                      <td className="py-3 pr-3 font-semibold">{c.name}</td>
+                      <td className="py-3 pr-3 font-semibold text-foreground">{c.name}</td>
                       <td className="py-3 px-3 text-muted-foreground max-w-xs">{c.product_positioning}</td>
                       <td className="py-3 px-3 text-muted-foreground max-w-xs">{c.personalization_level}</td>
                       <td className="py-3 px-3">
@@ -186,7 +184,7 @@ export default function CompetitorsPage() {
                           ))}
                         </div>
                       </td>
-                      <td className="py-3 pl-3">
+                      <td className="py-3 pl-3 tabular-nums">
                         <Badge variant="secondary">{c.sources.length} logged</Badge>
                       </td>
                     </tr>
@@ -197,7 +195,7 @@ export default function CompetitorsPage() {
           </Card>
 
           {selected && (
-            <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+            <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
               <Card className="lg:col-span-6">
                 <CardHeader>
                   <CardTitle>{selected.name} — Editable Research Template</CardTitle>
@@ -260,11 +258,11 @@ export default function CompetitorsPage() {
                 <CardContent className="space-y-4 text-xs">
                   <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1">
                     {selected.sources.map((src) => (
-                      <div key={src.id} className="rounded-xl border bg-muted/25 p-3 space-y-1.5">
+                      <div key={src.id} className="rounded-lg border border-border bg-elevated/50 p-3 space-y-1.5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="font-semibold">{src.claim_topic}</span>
+                          <span className="font-semibold text-foreground">{src.claim_topic}</span>
                           <div className="flex items-center gap-1.5">
-                            <Badge variant="outline" className="font-mono">{src.research_date}</Badge>
+                            <Badge variant="outline" className="font-mono tabular-nums">{src.research_date}</Badge>
                             <Badge
                               variant={
                                 src.verification_status === "verified_public" ? "success" : "warning"
@@ -275,7 +273,7 @@ export default function CompetitorsPage() {
                           </div>
                         </div>
                         <p className="text-muted-foreground">{src.observation}</p>
-                        <div className="text-[11px] text-amber-500/90">
+                        <div className="text-[11px] text-amber-400">
                           Limitation: {src.confidence_or_limitation}
                         </div>
                         {src.source_url && (

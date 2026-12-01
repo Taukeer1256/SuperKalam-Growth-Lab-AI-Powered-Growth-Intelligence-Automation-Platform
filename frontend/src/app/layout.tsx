@@ -4,7 +4,7 @@ import { Providers } from "@/components/providers";
 import { AppShell } from "@/components/layout/AppShell";
 
 export const metadata: Metadata = {
-  title: "SuperKalam Growth Lab — Independent Growth Intelligence & Automation Platform",
+  title: "GrowthLab — AI Growth Intelligence (Independent Proof of Work for SuperKalam)",
   description:
     "Independent proof-of-work growth analytics, UPSC readiness assessment prototype, AI content studio, and experimentation platform.",
 };

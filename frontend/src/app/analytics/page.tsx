@@ -15,8 +15,9 @@ import {
 import { IndianRupee, Layers, TrendingUp, Users } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { formatINR } from "@/lib/utils";
-import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/primitives";
-import { DashboardSkeleton, ErrorState, SyntheticDataBanner } from "@/components/ui/StateBanners";
+import { CHART_THEME, TOOLTIP_STYLE } from "@/components/charts/AnalyticsCharts";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/primitives";
+import { DashboardSkeleton, ErrorState, PageHeader } from "@/components/ui/StateBanners";
 
 interface RevenueData {
   is_synthetic_data: boolean;
@@ -72,31 +73,28 @@ export default function GrowthAnalyticsPage() {
 
   return (
     <div className="space-y-6">
-      <SyntheticDataBanner
-        title="Unit Economics & Revenue Analytics (Synthetic Demo)"
-        subtitle="MRR, ARR, LTV:CAC, Payback Months, and channel efficiency derived from synthetic paid learner cohorts."
+      <PageHeader
+        title="Growth analytics & unit economics"
+        description="Evaluate monetization efficiency, CAC payback horizon, and channel LTV:CAC sustainability across synthetic cohorts."
+        actions={
+          <div className="inline-flex rounded-lg border border-border bg-surface p-0.5">
+            {[7, 30, 90].map((d) => (
+              <button
+                key={d}
+                type="button"
+                onClick={() => setPeriodDays(d)}
+                className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+                  periodDays === d
+                    ? "bg-primary text-white"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {d}d
+              </button>
+            ))}
+          </div>
+        }
       />
-
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-bold tracking-tight">Growth Analytics &amp; Unit Economics</h2>
-          <p className="text-xs text-muted-foreground">
-            Evaluate monetization efficiency, payback horizon, and channel LTV:CAC sustainability.
-          </p>
-        </div>
-        <div className="flex gap-2">
-          {[7, 30, 90].map((d) => (
-            <Button
-              key={d}
-              size="sm"
-              variant={periodDays === d ? "default" : "outline"}
-              onClick={() => setPeriodDays(d)}
-            >
-              Last {d}d
-            </Button>
-          ))}
-        </div>
-      </div>
 
       {loading && <DashboardSkeleton />}
       {!loading && error && <ErrorState message={error} onRetry={() => load(periodDays)} />}
@@ -105,52 +103,60 @@ export default function GrowthAnalyticsPage() {
         <>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Card>
-              <CardContent className="p-4">
+              <CardContent className="p-5">
                 <div className="flex items-center justify-between text-xs text-muted-foreground">
                   <span>Active Synthetic MRR</span>
-                  <IndianRupee className="h-4 w-4 text-primary" />
+                  <IndianRupee className="h-4 w-4 text-primary-accent" />
                 </div>
-                <div className="mt-2 text-2xl font-bold">{formatINR(data.mrr_inr)}</div>
-                <div className="mt-1 text-xs text-muted-foreground">
+                <div className="mt-2 text-[28px] leading-none font-semibold tabular-nums">
+                  {formatINR(data.mrr_inr)}
+                </div>
+                <div className="mt-2 text-xs text-muted-foreground tabular-nums">
                   Run-rate ARR: {formatINR(data.arr_inr)}
                 </div>
               </CardContent>
             </Card>
 
             <Card>
-              <CardContent className="p-4">
+              <CardContent className="p-5">
                 <div className="flex items-center justify-between text-xs text-muted-foreground">
                   <span>LTV : CAC Ratio</span>
-                  <TrendingUp className="h-4 w-4 text-emerald-500" />
+                  <TrendingUp className="h-4 w-4 text-[#34D399]" />
                 </div>
-                <div className="mt-2 text-2xl font-bold">{data.ltv_cac_ratio.toFixed(1)}x</div>
-                <div className="mt-1 text-xs text-muted-foreground">
+                <div className="mt-2 text-[28px] leading-none font-semibold tabular-nums">
+                  {data.ltv_cac_ratio.toFixed(1)}x
+                </div>
+                <div className="mt-2 text-xs text-muted-foreground tabular-nums">
                   LTV {formatINR(data.ltv_inr)} vs CAC {formatINR(data.cac_inr)}
                 </div>
               </CardContent>
             </Card>
 
             <Card>
-              <CardContent className="p-4">
+              <CardContent className="p-5">
                 <div className="flex items-center justify-between text-xs text-muted-foreground">
                   <span>Free-to-Paid Conversion</span>
-                  <Users className="h-4 w-4 text-amber-500" />
+                  <Users className="h-4 w-4 text-[#FBBF24]" />
                 </div>
-                <div className="mt-2 text-2xl font-bold">{data.free_to_paid_pct.toFixed(2)}%</div>
-                <div className="mt-1 text-xs text-muted-foreground">
+                <div className="mt-2 text-[28px] leading-none font-semibold tabular-nums">
+                  {data.free_to_paid_pct.toFixed(2)}%
+                </div>
+                <div className="mt-2 text-xs text-muted-foreground tabular-nums">
                   ARPU: {formatINR(data.arpu_inr)}/mo
                 </div>
               </CardContent>
             </Card>
 
             <Card>
-              <CardContent className="p-4">
+              <CardContent className="p-5">
                 <div className="flex items-center justify-between text-xs text-muted-foreground">
                   <span>CAC Payback &amp; Churn</span>
-                  <Layers className="h-4 w-4 text-primary" />
+                  <Layers className="h-4 w-4 text-primary-accent" />
                 </div>
-                <div className="mt-2 text-2xl font-bold">{data.payback_months.toFixed(1)} mo</div>
-                <div className="mt-1 text-xs text-muted-foreground">
+                <div className="mt-2 text-[28px] leading-none font-semibold tabular-nums">
+                  {data.payback_months.toFixed(1)} mo
+                </div>
+                <div className="mt-2 text-xs text-muted-foreground tabular-nums">
                   Cohort churn rate: {data.churn_rate_pct.toFixed(1)}%
                 </div>
               </CardContent>
@@ -160,39 +166,45 @@ export default function GrowthAnalyticsPage() {
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
             <Card>
               <CardHeader>
-                <CardTitle>Daily New Subscription Revenue vs Campaign Spend</CardTitle>
+                <CardTitle>Daily new revenue vs campaign spend</CardTitle>
                 <CardDescription>Synthetic INR revenue added vs daily acquisition spend</CardDescription>
               </CardHeader>
               <CardContent className="h-72">
                 <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={data.daily_revenue}>
-                    <CartesianGrid strokeDasharray="3 3" opacity={0.15} />
-                    <XAxis dataKey="date" tick={{ fontSize: 10 }} tickFormatter={(v) => v.slice(5)} />
-                    <YAxis tick={{ fontSize: 11 }} />
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: "hsl(var(--card))",
-                        borderColor: "hsl(var(--border))",
-                        borderRadius: "0.75rem",
-                        fontSize: "12px",
-                      }}
+                  <AreaChart data={data.daily_revenue} margin={{ top: 6, right: 8, left: -8, bottom: 0 }}>
+                    <CartesianGrid vertical={false} stroke={CHART_THEME.gridStroke} strokeOpacity={0.45} />
+                    <XAxis
+                      dataKey="date"
+                      tick={{ fontSize: 11, fill: CHART_THEME.axisText }}
+                      tickLine={false}
+                      axisLine={false}
+                      tickFormatter={(v) => v.slice(5)}
+                      minTickGap={24}
                     />
+                    <YAxis
+                      tick={{ fontSize: 11, fill: CHART_THEME.axisText }}
+                      tickLine={false}
+                      axisLine={false}
+                    />
+                    <Tooltip contentStyle={TOOLTIP_STYLE} />
                     <Area
                       type="monotone"
                       dataKey="new_revenue_inr"
                       name="New Revenue (INR)"
-                      stroke="#10b981"
-                      fill="#10b981"
-                      fillOpacity={0.2}
+                      stroke={CHART_THEME.emerald}
+                      fill={CHART_THEME.emerald}
+                      fillOpacity={0.18}
+                      strokeWidth={2}
                       isAnimationActive={false}
                     />
                     <Area
                       type="monotone"
                       dataKey="spend_inr"
                       name="Spend (INR)"
-                      stroke="#f43f5e"
-                      fill="#f43f5e"
+                      stroke={CHART_THEME.rose}
+                      fill={CHART_THEME.rose}
                       fillOpacity={0.14}
+                      strokeWidth={1.8}
                       isAnimationActive={false}
                     />
                   </AreaChart>
@@ -202,25 +214,39 @@ export default function GrowthAnalyticsPage() {
 
             <Card>
               <CardHeader>
-                <CardTitle>Revenue vs Spend by Channel</CardTitle>
+                <CardTitle>Revenue vs spend by channel</CardTitle>
                 <CardDescription>Illustrative synthetic channel economics</CardDescription>
               </CardHeader>
               <CardContent className="h-72">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={data.channel_unit_economics}>
-                    <CartesianGrid strokeDasharray="3 3" opacity={0.15} />
-                    <XAxis dataKey="channel" tick={{ fontSize: 10 }} />
-                    <YAxis tick={{ fontSize: 11 }} />
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: "hsl(var(--card))",
-                        borderColor: "hsl(var(--border))",
-                        borderRadius: "0.75rem",
-                        fontSize: "12px",
-                      }}
+                  <BarChart data={data.channel_unit_economics} margin={{ top: 6, right: 8, left: -8, bottom: 0 }}>
+                    <CartesianGrid vertical={false} stroke={CHART_THEME.gridStroke} strokeOpacity={0.45} />
+                    <XAxis
+                      dataKey="channel"
+                      tick={{ fontSize: 10, fill: CHART_THEME.axisText }}
+                      tickLine={false}
+                      axisLine={false}
                     />
-                    <Bar dataKey="revenue_inr" name="Attributed Revenue (INR)" fill="#10b981" radius={[4, 4, 0, 0]} isAnimationActive={false} />
-                    <Bar dataKey="spend_inr" name="Spend (INR)" fill="#ef4444" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+                    <YAxis
+                      tick={{ fontSize: 11, fill: CHART_THEME.axisText }}
+                      tickLine={false}
+                      axisLine={false}
+                    />
+                    <Tooltip contentStyle={TOOLTIP_STYLE} />
+                    <Bar
+                      dataKey="revenue_inr"
+                      name="Attributed Revenue (INR)"
+                      fill={CHART_THEME.emerald}
+                      radius={[4, 4, 0, 0]}
+                      isAnimationActive={false}
+                    />
+                    <Bar
+                      dataKey="spend_inr"
+                      name="Spend (INR)"
+                      fill={CHART_THEME.rose}
+                      radius={[4, 4, 0, 0]}
+                      isAnimationActive={false}
+                    />
                   </BarChart>
                 </ResponsiveContainer>
               </CardContent>

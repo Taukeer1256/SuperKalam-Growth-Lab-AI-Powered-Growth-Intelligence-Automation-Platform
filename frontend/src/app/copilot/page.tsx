@@ -7,7 +7,7 @@ import { useAppContext } from "@/components/providers";
 import { apiFetch } from "@/lib/api";
 import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Input } from "@/components/ui/primitives";
 import { MarkdownViewer } from "@/components/ui/MarkdownViewer";
-import { GenerationModeBadge, SyntheticDataBanner } from "@/components/ui/StateBanners";
+import { GenerationModeBadge, PageHeader } from "@/components/ui/StateBanners";
 
 const SUGGESTED_QUESTIONS = [
   "Which acquisition channel performs best?",
@@ -96,43 +96,47 @@ export default function CopilotPage() {
 
   return (
     <div className="space-y-6">
-      <SyntheticDataBanner
-        title="Grounded AI Growth Copilot"
-        subtitle="Queries structured SQLite metrics via controlled backend functions, separating observed synthetic data from proposed hypotheses."
+      <PageHeader
+        title="AI growth copilot"
+        description="Metric-grounded analyst querying SQLite datasets via controlled backend functions, separating observed data from hypotheses."
+        actions={
+          <div className="inline-flex rounded-lg border border-border bg-surface p-0.5">
+            {[7, 30, 90].map((d) => (
+              <button
+                key={d}
+                type="button"
+                onClick={() => setPeriodDays(d)}
+                className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+                  periodDays === d
+                    ? "bg-primary text-white"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {d}d window
+              </button>
+            ))}
+          </div>
+        }
       />
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        {/* Suggested Prompts */}
-        <Card className="lg:col-span-4 h-fit">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 items-start">
+        <Card className="lg:col-span-4">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-primary" /> Analyst Prompt Library
+              <Sparkles className="h-4 w-4 text-primary-accent" /> Prompt library
             </CardTitle>
             <CardDescription>
-              Click any strategic question to run grounded SQLite metric analysis
+              Ask any strategic question grounded in current synthetic telemetry
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-2">
-            <div className="flex gap-2 pb-2">
-              {[7, 30, 90].map((d) => (
-                <Button
-                  key={d}
-                  size="sm"
-                  variant={periodDays === d ? "default" : "outline"}
-                  onClick={() => setPeriodDays(d)}
-                  className="flex-1"
-                >
-                  {d}d window
-                </Button>
-              ))}
-            </div>
             {SUGGESTED_QUESTIONS.map((q) => (
               <button
                 key={q}
                 type="button"
                 disabled={sending}
                 onClick={() => ask(q)}
-                className="w-full rounded-lg border bg-muted/25 px-3 py-2 text-left text-xs transition-colors hover:border-primary/40 hover:bg-primary/10 disabled:opacity-50"
+                className="w-full rounded-lg border border-border bg-elevated/35 px-3 py-2 text-left text-xs text-foreground transition-colors hover:border-primary/40 hover:bg-primary/10 disabled:opacity-50"
               >
                 {q}
               </button>
@@ -140,12 +144,11 @@ export default function CopilotPage() {
           </CardContent>
         </Card>
 
-        {/* Conversation Panel */}
-        <Card className="lg:col-span-8 flex flex-col min-h-[600px]">
-          <CardHeader className="border-b">
+        <Card className="lg:col-span-8 flex flex-col min-h-[580px]">
+          <CardHeader className="border-b border-border">
             <div className="flex items-center justify-between">
               <CardTitle className="flex items-center gap-2">
-                <Bot className="h-4 w-4 text-primary" /> Growth Analyst Thread
+                <Bot className="h-4 w-4 text-primary-accent" /> Growth analyst thread
               </CardTitle>
               <Badge variant="outline">Evidence-Grounded Mode</Badge>
             </div>
@@ -154,9 +157,9 @@ export default function CopilotPage() {
             </CardDescription>
           </CardHeader>
 
-          <CardContent className="flex-1 overflow-y-auto space-y-4 p-4 pb-6">
+          <CardContent className="flex-1 overflow-y-auto space-y-4 p-4 pb-6 max-h-[540px]">
             {history.length === 0 && (
-              <div className="rounded-xl border border-dashed p-8 text-center text-xs text-muted-foreground">
+              <div className="rounded-xl border border-dashed border-border p-8 text-center text-xs text-muted-foreground">
                 Select a prompt on the left or ask any growth question below to inspect synthetic metrics, bottlenecks, and ICE priorities.
               </div>
             )}
@@ -167,25 +170,25 @@ export default function CopilotPage() {
                 className={`rounded-xl border p-4 text-sm ${
                   m.role === "user"
                     ? "ml-auto max-w-xl border-primary/30 bg-primary/10"
-                    : "bg-card"
+                    : "border-border bg-elevated/25"
                 }`}
               >
                 <div className="mb-2 flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold">
-                    {m.role === "user" ? "Growth Lead (You)" : "SuperKalam Growth Copilot"}
+                  <span className="text-xs font-semibold text-foreground">
+                    {m.role === "user" ? "Growth Lead (You)" : "GrowthLab Copilot"}
                   </span>
                   {m.role === "assistant" && <GenerationModeBadge mode={m.generation_mode} />}
                 </div>
 
                 {m.role === "user" ? (
-                  <p className="text-xs">{m.message}</p>
+                  <p className="text-xs text-foreground">{m.message}</p>
                 ) : (
                   <div className="space-y-3">
                     <MarkdownViewer content={m.message} />
 
                     {m.evidence?.observations && m.evidence.observations.length > 0 && (
-                      <div className="rounded-lg bg-muted/40 p-2.5 text-[11px]">
-                        <span className="font-semibold text-emerald-500">Observed Data: </span>
+                      <div className="rounded-lg border border-border bg-surface p-2.5 text-[11px] text-muted-foreground">
+                        <span className="font-semibold text-[#34D399]">Observed Data: </span>
                         {m.evidence.observations.join(" | ")}
                       </div>
                     )}
@@ -196,7 +199,7 @@ export default function CopilotPage() {
                           <Link
                             key={idx}
                             href={act.route}
-                            className="inline-flex items-center gap-1 rounded-md border bg-muted/50 px-2.5 py-1 text-[11px] font-medium hover:bg-primary/15 hover:text-primary"
+                            className="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-2.5 py-1 text-[11px] font-medium text-foreground hover:border-primary/40 hover:text-primary-accent"
                           >
                             {act.label} <ArrowRight className="h-3 w-3" />
                           </Link>
@@ -214,7 +217,7 @@ export default function CopilotPage() {
               e.preventDefault();
               ask(question);
             }}
-            className="flex gap-2 border-t p-3"
+            className="flex gap-2 border-t border-border p-3"
           >
             <Input
               value={question}

@@ -5,6 +5,7 @@ import { Cpu, Database, RefreshCw, Save, ShieldCheck } from "lucide-react";
 import { useAppContext } from "@/components/providers";
 import { AIStatus, apiFetch } from "@/lib/api";
 import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Input } from "@/components/ui/primitives";
+import { PageHeader } from "@/components/ui/StateBanners";
 
 interface SettingsPayload {
   app_name: string;
@@ -87,26 +88,24 @@ export default function SettingsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-xl font-bold tracking-tight">System Settings, AI &amp; Privacy Guardrails</h2>
-        <p className="text-xs text-muted-foreground">
-          Configure local Ollama model preference, external Wikimedia lookup toggle, and synthetic demo dataset state.
-        </p>
-      </div>
+      <PageHeader
+        title="Workspace settings"
+        description="Configure local Ollama model preference, external Wikimedia lookup toggle, and synthetic demo dataset state."
+      />
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Cpu className="h-4 w-4 text-primary" /> Local Ollama AI Connection
+              <Cpu className="h-4 w-4 text-primary" /> Local Ollama AI connection
             </CardTitle>
-            <CardDescription>Zero paid API keys required — seamlessly falls back to demo mode offline</CardDescription>
+            <CardDescription>Zero paid API keys required — falls back seamlessly to demo mode offline</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4 text-xs">
             {aiStatus && (
-              <div className="rounded-xl border bg-muted/30 p-3.5 space-y-2">
+              <div className="rounded-lg border border-border bg-elevated/60 p-3.5 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold">Active AI Mode</span>
+                  <span className="font-semibold text-foreground">Active AI mode</span>
                   <Badge variant={aiStatus.active_mode === "ollama_live" ? "success" : "warning"}>
                     {aiStatus.active_mode}
                   </Badge>
@@ -176,9 +175,9 @@ export default function SettingsPage() {
               </div>
             )}
 
-            <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 space-y-1.5">
-              <div className="font-semibold flex items-center gap-1.5 text-emerald-500">
-                <ShieldCheck className="h-4 w-4" /> Built-in Privacy &amp; Security Controls
+            <div className="rounded-lg border border-border bg-elevated/50 p-3.5 space-y-1.5">
+              <div className="font-semibold flex items-center gap-1.5 text-emerald-400">
+                <ShieldCheck className="h-4 w-4" /> Built-in privacy &amp; security controls
               </div>
               <ul className="space-y-1 text-muted-foreground">
                 <li>• Strict backend Pydantic validation + 1 MB request payload limit + rate limiting</li>

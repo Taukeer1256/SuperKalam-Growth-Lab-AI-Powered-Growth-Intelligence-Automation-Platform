@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import {
+  ArrowUpRight,
   Download,
   FlaskConical,
   Kanban,
@@ -27,9 +28,10 @@ import {
   CardTitle,
   Input,
   Select,
+  SlideOverDrawer,
   Textarea,
 } from "@/components/ui/primitives";
-import { DashboardSkeleton, ErrorState } from "@/components/ui/StateBanners";
+import { DashboardSkeleton, ErrorState, PageHeader } from "@/components/ui/StateBanners";
 
 const experimentSchema = z.object({
   name: z.string().min(3, "Name must be at least 3 characters"),
@@ -61,6 +63,14 @@ const KANBAN_STATUSES: Array<ExperimentItem["status"]> = [
   "Analyzed",
 ];
 
+function statusBadgeVariant(status: ExperimentItem["status"]) {
+  if (status === "Running") return "success";
+  if (status === "Designing") return "warning";
+  if (status === "Analyzed") return "default";
+  if (status === "Archived") return "outline";
+  return "secondary";
+}
+
 export default function ExperimentsPage() {
   const apiBaseUrl = useApiBaseUrl();
   const { toast } = useAppContext();
@@ -75,6 +85,7 @@ export default function ExperimentsPage() {
   const [sortBy, setSortBy] = useState("ice_score");
   const [sortOrder, setSortOrder] = useState<"desc" | "asc">("desc");
   const [showCreate, setShowCreate] = useState(false);
+  const [drawerExp, setDrawerExp] = useState<ExperimentItem | null>(null);
 
   const {
     register,
@@ -156,6 +167,7 @@ export default function ExperimentsPage() {
         body: JSON.stringify({ status: newStatus }),
       });
       setItems((prev) => prev.map((it) => (it.id === id ? updated : it)));
+      if (drawerExp?.id === id) setDrawerExp(updated);
       toast({ title: `Moved to ${newStatus}` });
     } catch (e) {
       toast({ title: "Update failed", description: String(e), variant: "error" });
@@ -166,6 +178,7 @@ export default function ExperimentsPage() {
     try {
       await apiFetch(`/api/experiments/${id}`, { method: "DELETE" });
       setItems((prev) => prev.filter((it) => it.id !== id));
+      if (drawerExp?.id === id) setDrawerExp(null);
       toast({ title: "Experiment deleted", description: name });
     } catch (e) {
       toast({ title: "Delete failed", description: String(e), variant: "error" });
@@ -174,89 +187,88 @@ export default function ExperimentsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border border-primary/30 bg-primary/10 px-4 py-2.5 text-xs">
-        <strong className="text-foreground">Backlog Integrity Notice:</strong>{" "}
-        <span className="text-muted-foreground">
-          All 15 seeded growth experiments start with status <code>Proposed</code>. None are claimed to have been executed on SuperKalam production. ICE = Impact × Confidence × Ease (1–10 each, max 1,000).
-        </span>
-      </div>
+      <PageHeader
+        title="Growth experiments"
+        description="ICE-prioritized growth backlog (Impact × Confidence × Ease). All 15 seeded ideas remain Proposed—none are claimed as executed."
+        actions={
+          <>
+            <div className="inline-flex rounded-lg border border-border bg-surface p-0.5">
+              <button
+                type="button"
+                onClick={() => setView("table")}
+                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                  view === "table"
+                    ? "bg-elevated text-foreground"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <TableIcon className="h-3.5 w-3.5" /> Table
+              </button>
+              <button
+                type="button"
+                onClick={() => setView("kanban")}
+                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                  view === "kanban"
+                    ? "bg-elevated text-foreground"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <Kanban className="h-3.5 w-3.5" /> Kanban
+              </button>
+            </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-bold tracking-tight">Growth Experiment Tracker</h2>
-          <p className="text-xs text-muted-foreground">
-            ICE prioritization, Kanban workflow, full CRUD, and CSV backlog export.
-          </p>
+            <a
+              href={`${apiBaseUrl}/api/experiments/export/csv`}
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-surface px-3 text-xs font-medium hover:bg-elevated"
+            >
+              <Download className="h-3.5 w-3.5" /> Export CSV
+            </a>
+            <Button size="sm" onClick={() => setShowCreate(true)}>
+              <Plus className="h-3.5 w-3.5" /> New Experiment
+            </Button>
+          </>
+        }
+      />
+
+      {/* Compact Linear-inspired Filter Bar */}
+      <div className="flex flex-wrap items-center gap-2.5 rounded-xl border border-border bg-surface p-3">
+        <div className="relative flex-1 min-w-[200px]">
+          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+          <Input
+            placeholder="Filter experiments by name or hypothesis..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="pl-8 h-9"
+          />
         </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            size="sm"
-            variant={view === "table" ? "default" : "outline"}
-            onClick={() => setView("table")}
-          >
-            <TableIcon className="h-3.5 w-3.5" /> Table
-          </Button>
-          <Button
-            size="sm"
-            variant={view === "kanban" ? "default" : "outline"}
-            onClick={() => setView("kanban")}
-          >
-            <Kanban className="h-3.5 w-3.5" /> Kanban
-          </Button>
-          <a
-            href={`${apiBaseUrl}/api/experiments/export/csv`}
-            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-card px-3 text-xs font-medium hover:bg-accent"
-          >
-            <Download className="h-3.5 w-3.5" /> Export CSV
-          </a>
-          <Button size="sm" onClick={() => setShowCreate(true)}>
-            <Plus className="h-3.5 w-3.5" /> New Experiment
-          </Button>
-        </div>
+        <Select value={stageFilter} onChange={(e) => setStageFilter(e.target.value)} className="w-36 h-9">
+          {STAGES.map((s) => (
+            <option key={s} value={s}>
+              {s === "all" ? "All stages" : s}
+            </option>
+          ))}
+        </Select>
+        <Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="w-36 h-9">
+          {STATUSES.map((s) => (
+            <option key={s} value={s}>
+              {s === "all" ? "All statuses" : s}
+            </option>
+          ))}
+        </Select>
+        <Select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="w-36 h-9">
+          <option value="ice_score">Sort: ICE Score</option>
+          <option value="impact_score">Sort: Impact</option>
+          <option value="confidence_score">Sort: Confidence</option>
+          <option value="ease_score">Sort: Ease</option>
+        </Select>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => setSortOrder((o) => (o === "desc" ? "asc" : "desc"))}
+        >
+          {sortOrder === "desc" ? "High → Low" : "Low → High"}
+        </Button>
       </div>
-
-      {/* Filters */}
-      <Card>
-        <CardContent className="flex flex-wrap items-center gap-3 p-3.5">
-          <div className="relative flex-1 min-w-[200px]">
-            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input
-              placeholder="Search experiment name or hypothesis..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="pl-8"
-            />
-          </div>
-          <Select value={stageFilter} onChange={(e) => setStageFilter(e.target.value)} className="w-40">
-            {STAGES.map((s) => (
-              <option key={s} value={s}>
-                {s === "all" ? "All Stages" : s}
-              </option>
-            ))}
-          </Select>
-          <Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="w-40">
-            {STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {s === "all" ? "All Statuses" : s}
-              </option>
-            ))}
-          </Select>
-          <Select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="w-40">
-            <option value="ice_score">Sort: ICE Score</option>
-            <option value="impact_score">Sort: Impact</option>
-            <option value="confidence_score">Sort: Confidence</option>
-            <option value="ease_score">Sort: Ease</option>
-          </Select>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => setSortOrder((o) => (o === "desc" ? "asc" : "desc"))}
-          >
-            {sortOrder === "desc" ? "High → Low" : "Low → High"}
-          </Button>
-        </CardContent>
-      </Card>
 
       {loading && <DashboardSkeleton />}
       {!loading && error && <ErrorState message={error} onRetry={load} />}
@@ -265,54 +277,60 @@ export default function ExperimentsPage() {
         <Card>
           <CardContent className="overflow-x-auto p-0">
             <table className="w-full text-left text-xs">
-              <thead className="border-b bg-muted/40 text-muted-foreground">
+              <thead className="border-b border-border bg-elevated/40 text-muted-foreground">
                 <tr>
-                  <th className="p-3 font-medium">Rank</th>
-                  <th className="p-3 font-medium">Experiment</th>
-                  <th className="p-3 font-medium">Stage</th>
-                  <th className="p-3 font-medium text-center">I / C / E</th>
-                  <th className="p-3 font-medium text-center">ICE</th>
-                  <th className="p-3 font-medium">Primary KPI</th>
-                  <th className="p-3 font-medium">Est. Cost</th>
-                  <th className="p-3 font-medium">Status</th>
-                  <th className="p-3 font-medium text-right">Actions</th>
+                  <th className="py-2.5 px-3 font-medium w-12">#</th>
+                  <th className="py-2.5 px-3 font-medium">Experiment &amp; Hypothesis</th>
+                  <th className="py-2.5 px-3 font-medium">Stage</th>
+                  <th className="py-2.5 px-3 font-medium text-center">I × C × E</th>
+                  <th className="py-2.5 px-3 font-medium text-center">ICE</th>
+                  <th className="py-2.5 px-3 font-medium">Primary KPI</th>
+                  <th className="py-2.5 px-3 font-medium">Status</th>
+                  <th className="py-2.5 px-3 font-medium text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y">
+              <tbody className="divide-y divide-border">
                 {items.map((exp, idx) => (
-                  <tr key={exp.id} className="hover:bg-muted/30">
-                    <td className="p-3 font-mono text-muted-foreground">#{idx + 1}</td>
-                    <td className="p-3 max-w-xs">
-                      <Link
-                        href={`/experiments/${exp.id}`}
-                        className="font-semibold text-foreground hover:text-primary hover:underline"
+                  <tr
+                    key={exp.id}
+                    className="group transition-colors hover:bg-elevated/40"
+                  >
+                    <td className="py-2.5 px-3 font-mono text-muted-foreground tabular-nums">
+                      {String(idx + 1).padStart(2, "0")}
+                    </td>
+                    <td className="py-2.5 px-3 max-w-sm">
+                      <button
+                        type="button"
+                        onClick={() => setDrawerExp(exp)}
+                        className="text-left font-semibold text-foreground hover:text-primary-accent hover:underline"
                       >
                         {exp.name}
-                      </Link>
+                      </button>
                       <div className="mt-0.5 line-clamp-1 text-[11px] text-muted-foreground">
                         {exp.hypothesis}
                       </div>
                     </td>
-                    <td className="p-3">
-                      <Badge variant="outline">{exp.funnel_stage}</Badge>
+                    <td className="py-2.5 px-3">
+                      <span className="text-[11px] font-medium text-muted-foreground">
+                        {exp.funnel_stage}
+                      </span>
                     </td>
-                    <td className="p-3 text-center font-mono">
-                      {exp.impact_score} × {exp.confidence_score} × {exp.ease_score}
+                    <td className="py-2.5 px-3 text-center font-mono tabular-nums text-muted-foreground">
+                      {exp.impact_score} · {exp.confidence_score} · {exp.ease_score}
                     </td>
-                    <td className="p-3 text-center">
-                      <Badge variant="default" className="font-mono font-bold">
+                    <td className="py-2.5 px-3 text-center">
+                      <Badge variant="default" className="font-mono font-semibold tabular-nums">
                         {exp.ice_score}
                       </Badge>
                     </td>
-                    <td className="p-3 text-muted-foreground">{exp.primary_metric}</td>
-                    <td className="p-3">{formatINR(exp.estimated_cost)}</td>
-                    <td className="p-3">
+                    <td className="py-2.5 px-3 text-muted-foreground">{exp.primary_metric}</td>
+                    <td className="py-2.5 px-3">
                       <Select
                         value={exp.status}
                         onChange={(e) =>
                           handleStatusChange(exp.id, e.target.value as ExperimentItem["status"])
                         }
-                        className="h-7 w-28 text-[11px]"
+                        className="h-7 w-28 px-2 py-0 text-[11px]"
                       >
                         {KANBAN_STATUSES.concat("Archived").map((st) => (
                           <option key={st} value={st}>
@@ -321,15 +339,24 @@ export default function ExperimentsPage() {
                         ))}
                       </Select>
                     </td>
-                    <td className="p-3 text-right">
-                      <button
-                        type="button"
-                        onClick={() => handleDelete(exp.id, exp.name)}
-                        aria-label={`Delete ${exp.name}`}
-                        className="rounded p-1 text-muted-foreground hover:bg-destructive/15 hover:text-destructive"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
+                    <td className="py-2.5 px-3 text-right">
+                      <div className="inline-flex items-center gap-1">
+                        <Link
+                          href={`/experiments/${exp.id}`}
+                          aria-label={`Open full detail page for ${exp.name}`}
+                          className="rounded p-1 text-muted-foreground hover:bg-elevated hover:text-foreground"
+                        >
+                          <ArrowUpRight className="h-3.5 w-3.5" />
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(exp.id, exp.name)}
+                          aria-label={`Delete ${exp.name}`}
+                          className="rounded p-1 text-muted-foreground hover:bg-destructive/15 hover:text-destructive"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -344,26 +371,36 @@ export default function ExperimentsPage() {
           {KANBAN_STATUSES.map((col) => {
             const colItems = items.filter((e) => e.status === col);
             return (
-              <Card key={col} className="bg-muted/20">
+              <Card key={col} className="bg-sidebar/70">
                 <CardHeader className="pb-2">
                   <div className="flex items-center justify-between">
-                    <CardTitle>{col}</CardTitle>
-                    <Badge variant="secondary">{colItems.length}</Badge>
+                    <div className="flex items-center gap-2">
+                      <CardTitle>{col}</CardTitle>
+                      <Badge variant={statusBadgeVariant(col)}>{colItems.length}</Badge>
+                    </div>
                   </div>
                 </CardHeader>
                 <CardContent className="space-y-2.5">
                   {colItems.map((exp) => (
-                    <div key={exp.id} className="rounded-xl border bg-card p-3 text-xs space-y-2 shadow-xs">
+                    <div
+                      key={exp.id}
+                      className="rounded-lg border border-border bg-surface p-3 text-xs space-y-2 transition-colors hover:border-primary/40"
+                    >
                       <div className="flex items-center justify-between gap-2">
-                        <Badge variant="outline">{exp.funnel_stage}</Badge>
-                        <Badge variant="default">ICE {exp.ice_score}</Badge>
+                        <span className="text-[11px] font-medium text-muted-foreground">
+                          {exp.funnel_stage}
+                        </span>
+                        <Badge variant="default" className="font-mono tabular-nums">
+                          ICE {exp.ice_score}
+                        </Badge>
                       </div>
-                      <Link
-                        href={`/experiments/${exp.id}`}
-                        className="block font-semibold hover:text-primary hover:underline"
+                      <button
+                        type="button"
+                        onClick={() => setDrawerExp(exp)}
+                        className="block text-left font-semibold text-foreground hover:text-primary-accent"
                       >
                         {exp.name}
-                      </Link>
+                      </button>
                       <p className="line-clamp-2 text-[11px] text-muted-foreground">
                         {exp.hypothesis}
                       </p>
@@ -374,7 +411,7 @@ export default function ExperimentsPage() {
                           onChange={(e) =>
                             handleStatusChange(exp.id, e.target.value as ExperimentItem["status"])
                           }
-                          className="h-6 w-24 text-[10px]"
+                          className="h-7 w-28 px-2 py-0 text-[11px]"
                         >
                           {KANBAN_STATUSES.concat("Archived").map((st) => (
                             <option key={st} value={st}>
@@ -386,7 +423,7 @@ export default function ExperimentsPage() {
                     </div>
                   ))}
                   {colItems.length === 0 && (
-                    <div className="rounded-lg border border-dashed py-6 text-center text-[11px] text-muted-foreground">
+                    <div className="rounded-lg border border-dashed border-border py-6 text-center text-[11px] text-muted-foreground">
                       No experiments in {col}
                     </div>
                   )}
@@ -397,19 +434,94 @@ export default function ExperimentsPage() {
         </div>
       )}
 
+      {/* Slide-Over Experiment Detail Drawer */}
+      <SlideOverDrawer
+        open={Boolean(drawerExp)}
+        onClose={() => setDrawerExp(null)}
+        title={drawerExp?.name || "Experiment Detail"}
+        subtitle={
+          drawerExp
+            ? `${drawerExp.funnel_stage} · Status: ${drawerExp.status} (${
+                drawerExp.is_proposed_only ? "Proposed only — not executed" : "Active/Analyzed"
+              })`
+            : undefined
+        }
+      >
+        {drawerExp && (
+          <div className="space-y-4 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Badge variant="default" className="font-mono">
+                  ICE {drawerExp.ice_score} ({drawerExp.impact_score}×{drawerExp.confidence_score}×{drawerExp.ease_score})
+                </Badge>
+                <Badge variant={statusBadgeVariant(drawerExp.status)}>{drawerExp.status}</Badge>
+              </div>
+              <Link
+                href={`/experiments/${drawerExp.id}`}
+                className="inline-flex items-center gap-1 font-medium text-primary-accent hover:underline"
+              >
+                Open Full Editor <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+
+            <div className="rounded-lg border border-border bg-elevated/40 p-3.5 space-y-1.5">
+              <div className="font-semibold text-foreground">Hypothesis</div>
+              <p className="text-muted-foreground leading-relaxed">{drawerExp.hypothesis}</p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="rounded-lg border border-border p-3">
+                <div className="text-[11px] text-muted-foreground">Primary KPI</div>
+                <div className="mt-1 font-medium text-foreground">{drawerExp.primary_metric}</div>
+              </div>
+              <div className="rounded-lg border border-border p-3">
+                <div className="text-[11px] text-muted-foreground">Expected Effort &amp; Cost</div>
+                <div className="mt-1 font-medium text-foreground">
+                  {drawerExp.estimated_effort} · {formatINR(drawerExp.estimated_cost)}
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="font-semibold text-foreground">Problem Statement</div>
+              <p className="text-muted-foreground leading-relaxed">{drawerExp.problem_statement}</p>
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="font-semibold text-foreground">Execution Plan</div>
+              <p className="whitespace-pre-line text-muted-foreground leading-relaxed">
+                {drawerExp.execution_plan || "Pending detailed scoping."}
+              </p>
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="font-semibold text-foreground">Success Criteria</div>
+              <p className="text-muted-foreground leading-relaxed">
+                {drawerExp.success_criteria || "Define minimum detectable effect threshold."}
+              </p>
+            </div>
+
+            <div className="rounded-lg border border-primary/25 bg-primary/8 p-3 space-y-1">
+              <div className="font-semibold text-foreground">Next Action</div>
+              <p className="text-muted-foreground">{drawerExp.next_steps}</p>
+            </div>
+          </div>
+        )}
+      </SlideOverDrawer>
+
       {/* Create Modal */}
       {showCreate && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-[2px]">
           <Card className="w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-            <CardHeader className="flex flex-row items-center justify-between border-b">
+            <CardHeader className="flex flex-row items-center justify-between border-b border-border">
               <div className="flex items-center gap-2">
-                <FlaskConical className="h-4 w-4 text-primary" />
+                <FlaskConical className="h-4 w-4 text-primary-accent" />
                 <CardTitle>Propose New Growth Experiment</CardTitle>
               </div>
               <button
                 type="button"
                 onClick={() => setShowCreate(false)}
-                className="rounded p-1 hover:bg-muted"
+                className="rounded p-1 hover:bg-elevated"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -458,7 +570,7 @@ export default function ExperimentsPage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-4 gap-3 rounded-lg border bg-muted/30 p-3">
+                <div className="grid grid-cols-4 gap-3 rounded-lg border border-border bg-elevated/40 p-3">
                   <div>
                     <label className="font-medium">Impact (1-10)</label>
                     <Input type="number" min={1} max={10} {...register("impact_score")} className="mt-1" />
@@ -473,7 +585,9 @@ export default function ExperimentsPage() {
                   </div>
                   <div className="flex flex-col justify-center items-center">
                     <span className="text-[11px] text-muted-foreground">Computed ICE</span>
-                    <span className="text-xl font-bold text-primary">{watchI * watchC * watchE}</span>
+                    <span className="text-xl font-bold text-primary-accent tabular-nums">
+                      {watchI * watchC * watchE}
+                    </span>
                   </div>
                 </div>
 

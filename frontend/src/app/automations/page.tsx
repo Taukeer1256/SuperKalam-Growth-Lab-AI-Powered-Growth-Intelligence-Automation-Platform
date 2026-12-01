@@ -6,7 +6,7 @@ import { useAppContext } from "@/components/providers";
 import { apiFetch } from "@/lib/api";
 import { downloadTextFile } from "@/lib/utils";
 import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/primitives";
-import { DashboardSkeleton, ErrorState } from "@/components/ui/StateBanners";
+import { DashboardSkeleton, ErrorState, PageHeader } from "@/components/ui/StateBanners";
 
 interface WorkflowItem {
   filename: string;
@@ -86,32 +86,30 @@ export default function AutomationsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs flex items-center gap-2.5">
-        <ShieldAlert className="h-4 w-4 shrink-0 text-amber-500" />
-        <span>
-          <strong>Human-in-the-Loop Automation Policy:</strong> n8n is optional for running the core app. All 5 importable JSON workflows use configurable environment URLs (zero hardcoded secrets) and block unverified quiz auto-publishing or unconsented messaging.
-        </span>
-      </div>
+      <PageHeader
+        title="Growth automations"
+        description="Downloadable self-hosted n8n workflow blueprints, dry-run trigger simulator, and local guardrail logs."
+      />
 
-      <div>
-        <h2 className="text-xl font-bold tracking-tight">n8n Growth Automations</h2>
-        <p className="text-xs text-muted-foreground">
-          Downloadable self-hosted n8n workflow blueprints, dry-run trigger simulator, and local audit logs.
-        </p>
+      <div className="flex items-center gap-2.5 rounded-lg border border-border bg-surface px-3.5 py-2 text-xs text-muted-foreground">
+        <ShieldAlert className="h-4 w-4 shrink-0 text-amber-400" />
+        <span>
+          <strong className="font-medium text-foreground">Human-in-the-Loop Automation Policy:</strong> n8n is optional for core usage. All 5 importable JSON blueprints use configurable environment URLs (zero hardcoded secrets) and block unverified auto-publishing or unconsented messaging.
+        </span>
       </div>
 
       {loading && <DashboardSkeleton />}
       {!loading && error && <ErrorState message={error} onRetry={load} />}
 
       {!loading && !error && (
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-          <div className="lg:col-span-5 space-y-3">
+        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
+          <div className="lg:col-span-5 space-y-2.5">
             {workflows.map((wf) => (
               <Card
                 key={wf.filename}
                 onClick={() => setSelected(wf)}
                 className={`cursor-pointer transition-colors hover:border-primary/40 ${
-                  selected?.filename === wf.filename ? "border-primary bg-primary/5" : ""
+                  selected?.filename === wf.filename ? "border-primary/60 bg-primary/10" : ""
                 }`}
               >
                 <CardContent className="p-4 space-y-2">
@@ -119,12 +117,12 @@ export default function AutomationsPage() {
                     <span className="text-sm font-semibold flex items-center gap-1.5">
                       <Workflow className="h-4 w-4 text-primary" /> {wf.name}
                     </span>
-                    <Badge variant={wf.exists ? "success" : "destructive"}>
+                    <Badge variant={wf.exists ? "success" : "destructive"} className="tabular-nums">
                       {wf.node_count} nodes
                     </Badge>
                   </div>
                   <p className="text-xs text-muted-foreground">{wf.description}</p>
-                  <div className="text-[11px] text-emerald-500">{wf.safety_guardrail}</div>
+                  <div className="text-[11px] text-emerald-400">{wf.safety_guardrail}</div>
                 </CardContent>
               </Card>
             ))}
@@ -175,7 +173,7 @@ export default function AutomationsPage() {
                     />
                     Simulate with verified user consent (`consent_verified={String(consentVerified)}`)
                   </label>
-                  <pre className="max-h-72 overflow-auto rounded-xl border bg-muted/40 p-3 font-mono text-[11px]">
+                  <pre className="max-h-72 overflow-auto rounded-lg border border-border bg-elevated/60 p-3 font-mono text-[11px]">
                     {selected.workflow_json
                       ? JSON.stringify(selected.workflow_json, null, 2)
                       : "Workflow JSON file not found."}

@@ -17,7 +17,7 @@ import {
   Input,
   Select,
 } from "@/components/ui/primitives";
-import { GenerationModeBadge } from "@/components/ui/StateBanners";
+import { GenerationModeBadge, PageHeader } from "@/components/ui/StateBanners";
 
 interface StudyBlock {
   time: string;
@@ -188,32 +188,30 @@ function StudyPlanContent() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-bold tracking-tight">AI Study Plan Generator</h2>
-          <p className="text-xs text-muted-foreground">
-            Create realistic 7-day or 30-day UPSC revision schedules with built-in breaks, quizzes, and editable tasks.
-          </p>
-        </div>
-        {plans.length > 0 && (
-          <Select
-            className="w-72"
-            value={activePlan?.id ?? ""}
-            onChange={(e) => {
-              const found = plans.find((p) => p.id === Number(e.target.value));
-              if (found) setActivePlan(found);
-            }}
-          >
-            {plans.map((p) => (
-              <option key={p.id} value={p.id}>
-                #{p.id} · {p.title}
-              </option>
-            ))}
-          </Select>
-        )}
-      </div>
+      <PageHeader
+        title="Study plan generator"
+        description="Build realistic 7-day or 30-day UPSC revision schedules with built-in breaks, quizzes, and editable timeblocks."
+        actions={
+          plans.length > 0 ? (
+            <Select
+              className="w-72"
+              value={activePlan?.id ?? ""}
+              onChange={(e) => {
+                const found = plans.find((p) => p.id === Number(e.target.value));
+                if (found) setActivePlan(found);
+              }}
+            >
+              {plans.map((p) => (
+                <option key={p.id} value={p.id}>
+                  #{p.id} · {p.title}
+                </option>
+              ))}
+            </Select>
+          ) : undefined
+        }
+      />
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
         <Card className="lg:col-span-4">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -356,14 +354,14 @@ function StudyPlanContent() {
 
               <CardContent className="space-y-5 pt-4">
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2 text-xs">
-                  <div className="rounded-lg border bg-muted/30 p-3">
-                    <div className="font-semibold mb-1.5">Weekly Objectives</div>
+                  <div className="rounded-lg border border-border bg-elevated/50 p-3">
+                    <div className="font-semibold text-foreground mb-1.5">Weekly objectives</div>
                     <ul className="space-y-1 text-muted-foreground">
                       {activePlan.weekly_objectives.map((o, i) => <li key={i}>• {o}</li>)}
                     </ul>
                   </div>
-                  <div className="rounded-lg border bg-muted/30 p-3">
-                    <div className="font-semibold mb-1.5">Progress Milestones</div>
+                  <div className="rounded-lg border border-border bg-elevated/50 p-3">
+                    <div className="font-semibold text-foreground mb-1.5">Progress milestones</div>
                     <ul className="space-y-1 text-muted-foreground">
                       {activePlan.milestones.map((m, i) => <li key={i}>• {m}</li>)}
                     </ul>
@@ -372,9 +370,9 @@ function StudyPlanContent() {
 
                 <div className="space-y-3 max-h-[540px] overflow-y-auto pr-1">
                   {activePlan.schedule.map((dayObj, dIdx) => (
-                    <div key={dayObj.day} className="rounded-xl border p-3.5 space-y-2.5">
+                    <div key={dayObj.day} className="rounded-lg border border-border bg-surface p-3.5 space-y-2.5">
                       <div className="flex flex-wrap items-center gap-2">
-                        <Badge variant="default">Day {dayObj.day}</Badge>
+                        <Badge variant="default" className="tabular-nums">Day {dayObj.day}</Badge>
                         <Input
                           value={dayObj.focus}
                           onChange={(e) => updateDayFocus(dIdx, e.target.value)}
@@ -385,10 +383,10 @@ function StudyPlanContent() {
                         {dayObj.blocks.map((blk, bIdx) => (
                           <div
                             key={bIdx}
-                            className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted/40 px-3 py-2 text-xs"
+                            className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-elevated/50 px-3 py-2 text-xs"
                           >
                             <div className="flex items-center gap-2.5">
-                              <span className="font-mono text-[11px] font-semibold text-primary">
+                              <span className="font-mono text-[11px] font-semibold tabular-nums text-primary">
                                 {blk.time}
                               </span>
                               <span>{blk.task}</span>

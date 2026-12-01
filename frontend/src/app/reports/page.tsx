@@ -6,7 +6,7 @@ import { useAppContext } from "@/components/providers";
 import { apiFetch, useApiBaseUrl } from "@/lib/api";
 import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Select } from "@/components/ui/primitives";
 import { MarkdownViewer } from "@/components/ui/MarkdownViewer";
-import { EmptyState, SyntheticDataBanner } from "@/components/ui/StateBanners";
+import { EmptyState, PageHeader } from "@/components/ui/StateBanners";
 
 interface ReportItem {
   id: number;
@@ -62,41 +62,35 @@ export default function ReportsPage() {
 
   return (
     <div className="space-y-6">
-      <SyntheticDataBanner
-        title="Growth Reporting Engine (Synthetic Snapshot)"
-        subtitle="Generates daily, weekly, and monthly executive reports directly from calculated SQLite dataset metrics."
-      />
-
-      <div className="flex flex-wrap items-center justify-between gap-3 no-print">
-        <div>
-          <h2 className="text-xl font-bold tracking-tight">Growth Reports &amp; Exports</h2>
-          <p className="text-xs text-muted-foreground">
-            Export acquisition, funnel, retention, and experiment summaries in Markdown, CSV, or print-ready format.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Select
-            value={reportType}
-            onChange={(e) => setReportType(e.target.value as "daily" | "weekly" | "monthly")}
-            className="w-36"
-          >
-            <option value="daily">Daily Report</option>
-            <option value="weekly">Weekly Report</option>
-            <option value="monthly">Monthly Report</option>
-          </Select>
-          <Button size="sm" onClick={handleGenerate} disabled={generating}>
-            <Sparkles className="h-3.5 w-3.5" />
-            {generating ? "Building..." : "Generate Report"}
-          </Button>
-        </div>
+      <div className="no-print">
+        <PageHeader
+          title="Growth reports & exports"
+          description="Compile and export acquisition, funnel, retention, and experiment summaries in Markdown, CSV, or print-ready format."
+          actions={
+            <div className="flex flex-wrap items-center gap-2">
+              <Select
+                value={reportType}
+                onChange={(e) => setReportType(e.target.value as "daily" | "weekly" | "monthly")}
+                className="w-36"
+              >
+                <option value="daily">Daily Report</option>
+                <option value="weekly">Weekly Report</option>
+                <option value="monthly">Monthly Report</option>
+              </Select>
+              <Button size="sm" onClick={handleGenerate} disabled={generating}>
+                <Sparkles className="h-3.5 w-3.5" />
+                {generating ? "Building..." : "Generate Report"}
+              </Button>
+            </div>
+          }
+        />
       </div>
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
         <Card className="lg:col-span-4 no-print">
           <CardHeader>
-            <CardTitle>Saved Reports ({reports.length})</CardTitle>
-            <CardDescription>Select a report to view or export</CardDescription>
+            <CardTitle className="tabular-nums">Saved reports ({reports.length})</CardTitle>
+            <CardDescription>Select a snapshot digest to inspect or export</CardDescription>
           </CardHeader>
           <CardContent className="space-y-2.5 max-h-[540px] overflow-y-auto">
             {reports.length === 0 ? (
@@ -110,17 +104,17 @@ export default function ReportsPage() {
                   key={r.id}
                   type="button"
                   onClick={() => setSelected(r)}
-                  className={`w-full rounded-xl border p-3 text-left text-xs transition-colors hover:bg-muted/50 ${
-                    selected?.id === r.id ? "border-primary bg-primary/8" : ""
+                  className={`w-full rounded-lg border p-3 text-left text-xs transition-colors hover:bg-elevated/60 ${
+                    selected?.id === r.id ? "border-primary/60 bg-primary/10" : "border-border bg-surface"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <Badge variant="outline">{r.report_type.toUpperCase()}</Badge>
-                    <span className="font-mono text-[10px] text-muted-foreground">
+                    <span className="font-mono text-[10px] tabular-nums text-muted-foreground">
                       {r.period_end}
                     </span>
                   </div>
-                  <div className="mt-1.5 font-semibold line-clamp-2">{r.title}</div>
+                  <div className="mt-1.5 font-semibold text-foreground line-clamp-2">{r.title}</div>
                   <div className="mt-1 text-[11px] text-muted-foreground line-clamp-2">
                     {r.summary}
                   </div>

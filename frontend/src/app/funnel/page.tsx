@@ -10,9 +10,10 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { AlertTriangle, Calculator, Sparkles } from "lucide-react";
+import { AlertTriangle, Calculator, Info, Sparkles } from "lucide-react";
 import { FunnelStage, apiFetch } from "@/lib/api";
 import { formatINR, formatNumber } from "@/lib/utils";
+import { CHART_THEME, TOOLTIP_STYLE } from "@/components/charts/AnalyticsCharts";
 import {
   Badge,
   Button,
@@ -23,7 +24,7 @@ import {
   CardTitle,
   Input,
 } from "@/components/ui/primitives";
-import { DashboardSkeleton, ErrorState, SyntheticDataBanner } from "@/components/ui/StateBanners";
+import { DashboardSkeleton, ErrorState, PageHeader } from "@/components/ui/StateBanners";
 
 interface FunnelData {
   is_synthetic_data: boolean;
@@ -53,6 +54,14 @@ interface SimResult {
   incremental_paid_users: number;
   summary: string;
 }
+
+const STAGE_DENOMINATOR_LABELS: Record<string, string> = {
+  Acquisition: "Signups / Total Visitors",
+  Activation: "Activated / Signups (Acquisition)",
+  Retention: "Retained (D7 proxy) / Activated",
+  Revenue: "Paid Conversions / Retained",
+  Referral: "Referrals / Activated Users",
+};
 
 export default function FunnelPage() {
   const [periodDays, setPeriodDays] = useState(30);
@@ -112,46 +121,69 @@ export default function FunnelPage() {
     runSimulation();
   }, [runSimulation]);
 
+  // Verify backend denominator consistency transparently without silently altering backend outputs
+  const denominatorAuditFlags = React.useMemo(() => {
+    if (!data) return [];
+    const flags: string[] = [];
+    const acq = data.stages.find((s) => s.stage === "Acquisition")?.users || 0;
+    const act = data.stages.find((s) => s.stage === "Activation")?.users || 0;
+    const ret = data.stages.find((s) => s.stage === "Retention")?.users || 0;
+    const rev = data.stages.find((s) => s.stage === "Revenue")?.users || 0;
+    const ref = data.stages.find((s) => s.stage === "Referral")?.users || 0;
+
+    if (act > 0 && ref > 0) {
+      const refOverAct = ((ref / act) * 100).toFixed(1);
+      const refOverAcq = acq > 0 ? ((ref / acq) * 100).toFixed(1) : "0";
+      flags.push(
+        `Referral stage conversion (${refOverAct}%) uses Activated Users (${formatNumber(act)}) as its denominator (${formatNumber(ref)} / ${formatNumber(act)}), matching the Referral Conversion KPI—whereas relative to Acquisition Signups (${formatNumber(acq)}), Referral yield is ${refOverAcq}%.`
+      );
+    }
+    if (ret > 0 && rev >= ret) {
+      flags.push(
+        `Revenue (${formatNumber(rev)}) equals or exceeds the Retained D7 proxy (${formatNumber(ret)}) on this window, so backend Revenue stage conversion clamps at 100.0% while relative to Signups it is ${acq > 0 ? ((rev / acq) * 100).toFixed(1) : "0"}%.`
+      );
+    }
+    return flags;
+  }, [data]);
+
   return (
     <div className="space-y-6">
-      <SyntheticDataBanner
-        title="AARRR Growth Funnel & Simulator"
-        subtitle="Funnel counts come from the synthetic SQLite dataset. All simulator outputs are hypothetical projections, not verified results."
+      <PageHeader
+        title="Conversion funnel & simulator"
+        description="Analyze AARRR stage counts, conversion denominators, and model hypothetical stage-lift projections."
+        actions={
+          <div className="inline-flex rounded-lg border border-border bg-surface p-0.5">
+            {[7, 30, 90].map((d) => (
+              <button
+                key={d}
+                type="button"
+                onClick={() => setPeriodDays(d)}
+                className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+                  periodDays === d
+                    ? "bg-primary text-white"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {d}d
+              </button>
+            ))}
+          </div>
+        }
       />
-
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-bold tracking-tight">AARRR Conversion Funnel</h2>
-          <p className="text-xs text-muted-foreground">
-            Analyze Acquisition, Activation, Retention, Revenue, and Referral drop-offs and model hypothetical lift.
-          </p>
-        </div>
-        <div className="flex gap-2">
-          {[7, 30, 90].map((d) => (
-            <Button
-              key={d}
-              size="sm"
-              variant={periodDays === d ? "default" : "outline"}
-              onClick={() => setPeriodDays(d)}
-            >
-              Last {d}d
-            </Button>
-          ))}
-        </div>
-      </div>
 
       {loading && <DashboardSkeleton />}
       {!loading && error && <ErrorState message={error} onRetry={() => load(periodDays)} />}
 
       {!loading && !error && data && (
         <>
-          <Card className="border-amber-500/40 bg-amber-500/5">
+          <Card className="border-amber-500/30 bg-amber-500/8">
             <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
               <div className="flex items-center gap-3">
-                <AlertTriangle className="h-5 w-5 text-amber-500 shrink-0" />
+                <AlertTriangle className="h-5 w-5 text-[#FBBF24] shrink-0" />
                 <div>
-                  <div className="text-sm font-semibold">
-                    Largest Funnel Bottleneck: {data.largest_bottleneck.stage} ({data.largest_bottleneck.drop_off_pct.toFixed(1)}% drop-off)
+                  <div className="text-sm font-semibold text-foreground">
+                    Largest Funnel Bottleneck: {data.largest_bottleneck.stage} (
+                    {data.largest_bottleneck.drop_off_pct.toFixed(1)}% drop-off)
                   </div>
                   <div className="text-xs text-muted-foreground">
                     Recommended Focus: {data.largest_bottleneck.recommended_focus}
@@ -162,8 +194,9 @@ export default function FunnelPage() {
             </CardContent>
           </Card>
 
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-5">
-            {data.stages.map((st) => (
+          {/* 5 Funnel Stage Cards with Explicit Denominators */}
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-5">
+            {data.stages.map((st, idx) => (
               <Card key={st.stage} className="flex flex-col justify-between">
                 <CardHeader className="pb-2">
                   <div className="flex items-center justify-between">
@@ -173,23 +206,37 @@ export default function FunnelPage() {
                       {st.delta_pct.toFixed(1)}%
                     </Badge>
                   </div>
-                  <CardDescription>Prior: {formatNumber(st.previous_users)}</CardDescription>
+                  <CardDescription>
+                    Denominator: {STAGE_DENOMINATOR_LABELS[st.stage] || "Prior Stage"}
+                  </CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-3">
-                  <div className="text-2xl font-bold">{formatNumber(st.users)}</div>
-                  <div className="space-y-1 text-xs">
+                <CardContent className="space-y-3 text-xs">
+                  <div className="text-2xl font-semibold tabular-nums">
+                    {formatNumber(st.users)}
+                  </div>
+                  <div className="space-y-1.5 rounded-lg border border-border bg-elevated/40 p-2.5">
                     <div className="flex justify-between">
-                      <span className="text-muted-foreground">Stage Conv:</span>
-                      <span className="font-semibold text-emerald-500">{st.stage_conversion_pct.toFixed(1)}%</span>
+                      <span className="text-muted-foreground">Stage-to-stage:</span>
+                      <span className="font-semibold tabular-nums text-[#34D399]">
+                        {st.stage_conversion_pct.toFixed(1)}%
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Rel. to Signups:</span>
+                      <span className="font-semibold tabular-nums text-foreground">
+                        {idx === 0 ? "100.0%" : `${st.overall_conversion_pct.toFixed(1)}%`}
+                      </span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-muted-foreground">Drop-off:</span>
-                      <span className="font-semibold text-rose-500">{st.drop_off_pct.toFixed(1)}%</span>
+                      <span className="font-semibold tabular-nums text-[#F87171]">
+                        {st.drop_off_pct.toFixed(1)}%
+                      </span>
                     </div>
                   </div>
-                  <ul className="space-y-1 border-t pt-2 text-[11px] text-muted-foreground">
-                    {st.proposed_improvements.slice(0, 2).map((imp, idx) => (
-                      <li key={idx}>• {imp}</li>
+                  <ul className="space-y-1 text-[11px] text-muted-foreground">
+                    {st.proposed_improvements.slice(0, 2).map((imp, i) => (
+                      <li key={i}>• {imp}</li>
                     ))}
                   </ul>
                 </CardContent>
@@ -197,71 +244,102 @@ export default function FunnelPage() {
             ))}
           </div>
 
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+          {/* Transparent Denominator Verification Card */}
+          {denominatorAuditFlags.length > 0 && (
+            <Card className="border-primary/25 bg-primary/5">
+              <CardContent className="p-4 text-xs space-y-1.5">
+                <div className="flex items-center gap-2 font-semibold text-foreground">
+                  <Info className="h-4 w-4 text-primary-accent" />
+                  Funnel Denominator Transparency Check
+                </div>
+                {denominatorAuditFlags.map((flag, i) => (
+                  <p key={i} className="text-muted-foreground leading-relaxed">
+                    • {flag}
+                  </p>
+                ))}
+              </CardContent>
+            </Card>
+          )}
+
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 items-start">
             <Card>
               <CardHeader>
-                <CardTitle>Stage Users vs Previous Period</CardTitle>
+                <CardTitle>Stage users vs previous period</CardTitle>
                 <CardDescription>Synthetic period-over-period AARRR comparison</CardDescription>
               </CardHeader>
               <CardContent className="h-72">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={data.stages}>
-                    <CartesianGrid strokeDasharray="3 3" opacity={0.15} />
-                    <XAxis dataKey="stage" tick={{ fontSize: 11 }} />
-                    <YAxis tick={{ fontSize: 11 }} />
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: "hsl(var(--card))",
-                        borderColor: "hsl(var(--border))",
-                        borderRadius: "0.75rem",
-                        fontSize: "12px",
-                      }}
+                  <BarChart data={data.stages} margin={{ top: 6, right: 12, left: -12, bottom: 0 }}>
+                    <CartesianGrid vertical={false} stroke={CHART_THEME.gridStroke} strokeOpacity={0.45} />
+                    <XAxis
+                      dataKey="stage"
+                      tick={{ fontSize: 11, fill: "var(--text-primary)" }}
+                      tickLine={false}
+                      axisLine={false}
                     />
-                    <Bar dataKey="users" name="Current Period" fill="#6366f1" radius={[4, 4, 0, 0]} isAnimationActive={false} />
-                    <Bar dataKey="previous_users" name="Previous Period" fill="#94a3b8" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+                    <YAxis
+                      tick={{ fontSize: 11, fill: CHART_THEME.axisText }}
+                      tickLine={false}
+                      axisLine={false}
+                    />
+                    <Tooltip contentStyle={TOOLTIP_STYLE} />
+                    <Bar
+                      dataKey="users"
+                      name="Current Period"
+                      fill={CHART_THEME.indigoSolid}
+                      radius={[4, 4, 0, 0]}
+                      isAnimationActive={false}
+                    />
+                    <Bar
+                      dataKey="previous_users"
+                      name="Previous Period"
+                      fill="#52525B"
+                      radius={[4, 4, 0, 0]}
+                      isAnimationActive={false}
+                    />
                   </BarChart>
                 </ResponsiveContainer>
               </CardContent>
             </Card>
 
             {/* Conversion Simulator */}
-            <Card className="border-primary/40">
+            <Card className="border-primary/35">
               <CardHeader>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <CardTitle className="flex items-center gap-2">
-                    <Calculator className="h-4 w-4 text-primary" /> Conversion Impact Simulator
+                    <Calculator className="h-4 w-4 text-primary-accent" /> Conversion Impact Simulator
                   </CardTitle>
                   <Badge variant="default">PROJECTION ONLY</Badge>
                 </div>
                 <CardDescription>
-                  Adjust stage assumptions to model potential user &amp; MRR impact. Results are projections, not actual metrics.
+                  Adjust stage rates to project user &amp; MRR impact. Projections are synthetic, not actuals.
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 text-xs">
                   <div>
-                    <label className="text-[11px] font-medium">Monthly Traffic</label>
-                    <Input type="number" value={traffic} onChange={(e) => setTraffic(Number(e.target.value) || 100)} className="mt-1" />
+                    <label className="font-medium">Monthly Traffic</label>
+                    <Input type="number" value={traffic} onChange={(e) => setTraffic(Number(e.target.value) || 100)} className="mt-1 tabular-nums" />
                   </div>
                   <div>
-                    <label className="text-[11px] font-medium">Signup Rate (%)</label>
-                    <Input type="number" step="0.5" value={signupRate} onChange={(e) => setSignupRate(Number(e.target.value) || 1)} className="mt-1" />
+                    <label className="font-medium">Signup Rate (%)</label>
+                    <Input type="number" step="0.5" value={signupRate} onChange={(e) => setSignupRate(Number(e.target.value) || 1)} className="mt-1 tabular-nums" />
                   </div>
                   <div>
-                    <label className="text-[11px] font-medium">Activation Rate (%)</label>
-                    <Input type="number" step="1" value={activationRate} onChange={(e) => setActivationRate(Number(e.target.value) || 1)} className="mt-1" />
+                    <label className="font-medium">Activation Rate (%)</label>
+                    <Input type="number" step="1" value={activationRate} onChange={(e) => setActivationRate(Number(e.target.value) || 1)} className="mt-1 tabular-nums" />
                   </div>
                   <div>
-                    <label className="text-[11px] font-medium">Retention Rate (%)</label>
-                    <Input type="number" step="1" value={retentionRate} onChange={(e) => setRetentionRate(Number(e.target.value) || 1)} className="mt-1" />
+                    <label className="font-medium">Retention Rate (%)</label>
+                    <Input type="number" step="1" value={retentionRate} onChange={(e) => setRetentionRate(Number(e.target.value) || 1)} className="mt-1 tabular-nums" />
                   </div>
                   <div>
-                    <label className="text-[11px] font-medium">Paid Conv. (%)</label>
-                    <Input type="number" step="0.5" value={paidRate} onChange={(e) => setPaidRate(Number(e.target.value) || 1)} className="mt-1" />
+                    <label className="font-medium">Paid Conv. (%)</label>
+                    <Input type="number" step="0.5" value={paidRate} onChange={(e) => setPaidRate(Number(e.target.value) || 1)} className="mt-1 tabular-nums" />
                   </div>
                   <div>
-                    <label className="text-[11px] font-medium">Avg Sub Value (INR)</label>
-                    <Input type="number" step="50" value={arpu} onChange={(e) => setArpu(Number(e.target.value) || 100)} className="mt-1" />
+                    <label className="font-medium">Avg Sub (INR)</label>
+                    <Input type="number" step="50" value={arpu} onChange={(e) => setArpu(Number(e.target.value) || 100)} className="mt-1 tabular-nums" />
                   </div>
                 </div>
 
@@ -270,30 +348,44 @@ export default function FunnelPage() {
                 </Button>
 
                 {simResult && (
-                  <div className="rounded-xl border bg-muted/40 p-3.5 space-y-2.5">
-                    <div className="text-[11px] font-bold uppercase tracking-wider text-amber-500">
+                  <div className="rounded-xl border border-border bg-elevated/45 p-3.5 space-y-2.5">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-[#FBBF24]">
                       {simResult.projection_label}
                     </div>
                     <div className="grid grid-cols-3 gap-2 text-xs">
-                      <div className="rounded-lg bg-card p-2.5 border">
+                      <div className="rounded-lg border border-border bg-surface p-2.5">
                         <div className="text-muted-foreground">Projected Paid</div>
-                        <div className="text-base font-bold">{formatNumber(simResult.projected_stages.Paid)}</div>
-                        <div className="text-[10px] text-emerald-500">
+                        <div className="text-base font-semibold tabular-nums">
+                          {formatNumber(simResult.projected_stages.Paid)}
+                        </div>
+                        <div
+                          className={`text-[10px] tabular-nums ${
+                            simResult.incremental_paid_users >= 0 ? "text-[#34D399]" : "text-[#F87171]"
+                          }`}
+                        >
                           {simResult.incremental_paid_users >= 0 ? "+" : ""}
                           {simResult.incremental_paid_users} vs baseline
                         </div>
                       </div>
-                      <div className="rounded-lg bg-card p-2.5 border">
+                      <div className="rounded-lg border border-border bg-surface p-2.5">
                         <div className="text-muted-foreground">Projected MRR</div>
-                        <div className="text-base font-bold">{formatINR(simResult.projected_mrr_inr)}</div>
-                        <div className="text-[10px] text-emerald-500">
+                        <div className="text-base font-semibold tabular-nums">
+                          {formatINR(simResult.projected_mrr_inr)}
+                        </div>
+                        <div
+                          className={`text-[10px] tabular-nums ${
+                            simResult.incremental_mrr_inr >= 0 ? "text-[#34D399]" : "text-[#F87171]"
+                          }`}
+                        >
                           {simResult.incremental_mrr_inr >= 0 ? "+" : ""}
                           {formatINR(simResult.incremental_mrr_inr)}
                         </div>
                       </div>
-                      <div className="rounded-lg bg-card p-2.5 border">
+                      <div className="rounded-lg border border-border bg-surface p-2.5">
                         <div className="text-muted-foreground">ARR Delta</div>
-                        <div className="text-base font-bold">{formatINR(simResult.incremental_arr_inr)}</div>
+                        <div className="text-base font-semibold tabular-nums">
+                          {formatINR(simResult.incremental_arr_inr)}
+                        </div>
                         <div className="text-[10px] text-muted-foreground">Annualized projection</div>
                       </div>
                     </div>
