@@ -1,0 +1,49 @@
+{
+  "name": "SuperKalam Growth Lab — Workflow 5: Experiment Monitoring",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": { "interval": [{ "field": "days", "triggerAtHour": 18 }] }
+      },
+      "id": "daily-monitor-5",
+      "name": "Daily 6PM Experiment Monitor",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ ($env.GROWTHLAB_API_URL || 'http://localhost:8000') + '/api/experiments' }}",
+        "options": { "timeout": 10000 }
+      },
+      "id": "read-exps-5",
+      "name": "Read Experiments & ICE Rankings",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.GROWTHLAB_API_URL || 'http://localhost:8000') + '/api/automations/trigger' }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ workflow_name: 'Growth Experiment Threshold Monitor', trigger_type: 'scheduled', consent_verified: true, payload: { checked_count: Array.isArray($json) ? $json.length : 1 } }) }}",
+        "options": { "timeout": 10000 }
+      },
+      "id": "log-alert-5",
+      "name": "Log Local Threshold Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [720, 300]
+    }
+  ],
+  "connections": {
+    "Daily 6PM Experiment Monitor": { "main": [[{ "node": "Read Experiments & ICE Rankings", "type": "main", "index": 0 }]] },
+    "Read Experiments & ICE Rankings": { "main": [[{ "node": "Log Local Threshold Alert", "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "meta": { "templateCredsSetupCompleted": true }
+}

@@ -1,0 +1,204 @@
+[
+  {
+    "name": "SuperKalam",
+    "slug": "superkalam",
+    "target_audience": "Self-driven UPSC CSE & competitive exam aspirants seeking personalized mentorship, instant answer evaluation, and structured daily discipline.",
+    "product_positioning": "Y Combinator-backed AI-powered personal mentor and learning ecosystem designed around active recall, Mains answer evaluation, and individualized prep workflows.",
+    "educational_offerings": [
+      "AI Mains answer evaluation & feedback",
+      "Daily Prelims MCQ practice & PYQ workflows",
+      "Personalized mentor guidance & study tracking",
+      "Current affairs & structured revision support"
+    ],
+    "ai_features": "Core AI-native product workflow centered on personalized mentoring and rapid answer evaluation (exact proprietary model details not disclosed publicly).",
+    "personalization_level": "High focus on individualized feedback loops rather than one-size-fits-all mass lecture batches.",
+    "content_strategy": "Focused YouTube educational explainers, community prep insights, and exam-centric utility assets.",
+    "acquisition_channels": [
+      "Organic Search",
+      "YouTube",
+      "Word-of-mouth / Peer referrals",
+      "Community & Social"
+    ],
+    "pricing_summary": "Publicly verified exact tier pricing varies by active cohort/plan; verify current live pricing on official website before citing externally.",
+    "differentiation_opportunities": "Double down on interactive diagnostic acquisition tools (like Readiness Assessments), transparent outcome loops, and low-CAC SEO/short-form funnels.",
+    "sources": [
+      {
+        "claim_topic": "Company Backing & Positioning",
+        "observation": "Y Combinator-backed AI-powered education platform focused on personalized learning and UPSC preparation (as described in public YC directory / project brief).",
+        "source_url": "https://www.ycombinator.com/companies/superkalam",
+        "research_date": "2026-11-15",
+        "verification_status": "verified_public",
+        "confidence_or_limitation": "Public company profile positioning; internal user numbers, retention, and revenue are private and not estimated here."
+      },
+      {
+        "claim_topic": "Pricing & Cohort Tiers",
+        "observation": "Live subscription/mentorship plan pricing changes across exam cycles; editable verification template included rather than guessing figures.",
+        "source_url": "https://superkalam.com",
+        "research_date": "2026-11-15",
+        "verification_status": "needs_verification",
+        "confidence_or_limitation": "Requires live manual check of pricing page before external publication; never fabricate tier prices."
+      }
+    ]
+  },
+  {
+    "name": "Unacademy",
+    "slug": "unacademy",
+    "target_audience": "Mass-market UPSC & competitive exam learners seeking live educator classes, structured cohorts, and offline/hybrid center options.",
+    "product_positioning": "Large multi-category EdTech marketplace featuring star educators, live + recorded batches, and offline Unacademy Centres.",
+    "educational_offerings": [
+      "Live & recorded GS + Optional batches",
+      "Plus & Iconic mentorship subscriptions",
+      "Test series & printed notes",
+      "Offline classroom centres"
+    ],
+    "ai_features": "Supplementary doubt/practice utilities layered onto an educator-led video marketplace.",
+    "personalization_level": "Moderate; primarily batch and educator selection rather than granular AI-guided daily diagnostics.",
+    "content_strategy": "Massive multi-channel YouTube educator ecosystem, marathon revisions, and paid performance acquisition.",
+    "acquisition_channels": [
+      "YouTube Channels",
+      "Paid Search & Social",
+      "SEO",
+      "Offline Centres"
+    ],
+    "pricing_summary": "Subscription and offline centre fees vary by duration and Iconic/Plus tier; check official checkout page for current verified pricing.",
+    "differentiation_opportunities": "SuperKalam can win aspirants overwhelmed by 1,000+ hours of passive video lectures by offering concise active-recall loops and instant feedback.",
+    "sources": [
+      {
+        "claim_topic": "Product Model & Offerings",
+        "observation": "Publicly offers educator-led live classes, Plus/Iconic subscriptions, and offline UPSC centres across major hubs.",
+        "source_url": "https://unacademy.com/goal/upsc-civil-services-examination-ias-preparation/KSCGY",
+        "research_date": "2026-11-15",
+        "verification_status": "verified_public",
+        "confidence_or_limitation": "Based on public goal-page product architecture; exact conversion and retention metrics are non-public."
+      }
+    ]
+  },
+  {
+    "name": "Physics Wallah",
+    "slug": "physics-wallah",
+    "target_audience": "Value-conscious UPSC & state PSC aspirants (PW OnlyIAS) across Tier-2/Tier-3 cities and Hindi/English/Hinglish mediums.",
+    "product_positioning": "High-affordability mass EdTech brand combining budget-friendly live batches with offline PW OnlyIAS centres.",
+    "educational_offerings": [
+      "Sankalp / Titan / Prahar UPSC foundation batches",
+      "Hindi, Hinglish & English medium courses",
+      "Books, test series & offline mentorship centres"
+    ],
+    "ai_features": "Doubt-solving and platform utilities supporting primarily video-first batch delivery.",
+    "personalization_level": "Low-to-moderate; batch-structured curriculum optimized for scale and affordability.",
+    "content_strategy": "High-volume YouTube communities, motivational storytelling, affordable pricing anchors, and regional outreach.",
+    "acquisition_channels": [
+      "YouTube",
+      "Community & Telegram",
+      "Word-of-mouth",
+      "Offline Centres"
+    ],
+    "pricing_summary": "Known publicly for accessible mass-market batch pricing; verify current PW OnlyIAS course pages directly before quoting exact INR figures.",
+    "differentiation_opportunities": "Compete on personalization depth and rapid Mains evaluation turnaround rather than pure lecture price wars.",
+    "sources": [
+      {
+        "claim_topic": "Positioning & Medium Coverage",
+        "observation": "PW OnlyIAS publicly positions around accessible multi-medium UPSC batches (English/Hinglish/Hindi) and hybrid centres.",
+        "source_url": "https://www.pw.live/batches/upsc",
+        "research_date": "2026-11-15",
+        "verification_status": "verified_public",
+        "confidence_or_limitation": "Public catalog observation; internal batch completion rates and unit economics are undisclosed."
+      }
+    ]
+  },
+  {
+    "name": "Testbook",
+    "slug": "testbook",
+    "target_audience": "Practice-heavy competitive exam aspirants (SSC, Banking, UPSC Prelims & State PCS) looking for high-volume mock tests and PYQs.",
+    "product_positioning": "Test-prep and mock-assessment powerhouse anchored around affordable annual Pass subscriptions and SuperCoaching.",
+    "educational_offerings": [
+      "Large-scale mock test series & PYQ banks",
+      "SuperCoaching video courses",
+      "Current affairs capsules & analytics scorecards"
+    ],
+    "ai_features": "Performance percentile analytics and question-level time benchmarking across test-takers.",
+    "personalization_level": "Moderate for objective test analytics; limited deep subjective Mains answer mentorship.",
+    "content_strategy": "High-volume programmatic SEO for exam notifications, syllabus PDFs, free mock tests, and YouTube exam analysis.",
+    "acquisition_channels": [
+      "Programmatic SEO",
+      "YouTube",
+      "Referral Pass",
+      "App Store / Paid"
+    ],
+    "pricing_summary": "Flagship Testbook Pass and SuperCoaching tiers vary seasonally; verify current public pricing before reporting exact numbers.",
+    "differentiation_opportunities": "Adopt Testbook's high-intent SEO + free diagnostic entry wedge while delivering far deeper UPSC Mains subjective mentorship.",
+    "sources": [
+      {
+        "claim_topic": "Acquisition & Test-Series Wedge",
+        "observation": "Publicly emphasizes programmatic exam information pages, PYQ practice, and Pass-based mock test subscriptions.",
+        "source_url": "https://testbook.com/upsc-civil-services",
+        "research_date": "2026-11-15",
+        "verification_status": "verified_public",
+        "confidence_or_limitation": "Public web product observation; proprietary conversion rates are excluded."
+      }
+    ]
+  },
+  {
+    "name": "StudyIQ",
+    "slug": "studyiq",
+    "target_audience": "Self-study UPSC & State PCS aspirants heavily engaged with daily current affairs and policy explainer videos.",
+    "product_positioning": "Media-led EdTech brand converting massive YouTube current-affairs viewership into structured Foundation (P2I) cohorts.",
+    "educational_offerings": [
+      "Prelims-to-Interview (P2I) Live Foundation batches",
+      "Daily current affairs & geopolitical video explainers",
+      "Optional subjects, books, and SIP+ crash courses"
+    ],
+    "ai_features": "Primarily educator-led live classes, recorded modules, and mentorship programs.",
+    "personalization_level": "Moderate; structured around cohort schedules and assigned mentor check-ins.",
+    "content_strategy": "Daily high-frequency YouTube editorial/current affairs videos building massive top-of-funnel trust.",
+    "acquisition_channels": [
+      "YouTube Media Engine",
+      "Organic Search",
+      "Instagram",
+      "Performance Ads"
+    ],
+    "pricing_summary": "Foundation P2I cohorts are priced as comprehensive multi-month bundles; confirm live prices on StudyIQ's official catalog.",
+    "differentiation_opportunities": "Convert passive current-affairs video consumers into active quiz takers and structured study-plan executors.",
+    "sources": [
+      {
+        "claim_topic": "Content-Led Funnel",
+        "observation": "Publicly operates a major YouTube current affairs & policy media funnel directing viewers toward P2I UPSC cohorts.",
+        "source_url": "https://www.studyiq.com",
+        "research_date": "2026-11-15",
+        "verification_status": "verified_public",
+        "confidence_or_limitation": "Qualitative channel observation; exact subscriber-to-paid conversion is non-public."
+      }
+    ]
+  },
+  {
+    "name": "Vision IAS",
+    "slug": "vision-ias",
+    "target_audience": "Serious, high-intent UPSC CSE aspirants targeting structured Prelims/Mains test series and Delhi/hybrid classroom rigor.",
+    "product_positioning": "Legacy premium UPSC institution known as an industry benchmark for Prelims Abhyaas, Mains Test Series, and PT365/Mains365.",
+    "educational_offerings": [
+      "Flagship Mains & Prelims Test Series (Abhyaas)",
+      "PT 365 & Mains 365 monthly/annual current affairs compilations",
+      "GS Foundation classroom & online batches"
+    ],
+    "ai_features": "Traditional human-evaluated test series model with portal analytics.",
+    "personalization_level": "Structured human evaluation feedback with typical multi-day turnaround times.",
+    "content_strategy": "High organic brand authority from free monthly current affairs magazines, PT365 PDFs, and topper answer copies.",
+    "acquisition_channels": [
+      "Direct Brand Search",
+      "Peer Referrals / Topper Trust",
+      "Free Current Affairs PDFs",
+      "Offline Hubs"
+    ],
+    "pricing_summary": "Premium legacy classroom and test-series pricing; verify directly via Vision IAS official portal for exact current cohort fees.",
+    "differentiation_opportunities": "Offer sub-minute interactive AI feedback + personalized revision plans at a fraction of legacy evaluation turnaround time.",
+    "sources": [
+      {
+        "claim_topic": "Current Affairs & Test Series Authority",
+        "observation": "Publicly distributes free current affairs resources (e.g., Monthly Magazine, PT 365) alongside paid classroom and test-series programs.",
+        "source_url": "https://www.visionias.in",
+        "research_date": "2026-11-15",
+        "verification_status": "verified_public",
+        "confidence_or_limitation": "Public product positioning; internal evaluation SLAs and student volumes are not estimated."
+      }
+    ]
+  }
+]

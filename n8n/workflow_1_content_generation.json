@@ -1,0 +1,82 @@
+{
+  "name": "SuperKalam Growth Lab — Workflow 1: Content Generation",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger-1",
+      "name": "Manual or Scheduled Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            { "name": "topic", "value": "Article 123 Presidential Ordinance Power" },
+            { "name": "target_audience", "value": "UPSC CSE Prelims Aspirants" },
+            { "name": "content_format", "value": "SEO blog draft" },
+            { "name": "language", "value": "English" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "topic-input-1",
+      "name": "Topic & Format Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ ($env.GROWTHLAB_API_URL || 'http://localhost:8000') + '/api/competitors/wikimedia-lookup?topic=' + encodeURIComponent($json.topic) }}",
+        "options": { "timeout": 10000 }
+      },
+      "id": "ref-research-1",
+      "name": "Authorized Reference Research",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [660, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.GROWTHLAB_API_URL || 'http://localhost:8000') + '/api/content/generate' }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ topic: $('Topic & Format Input').item.json.topic, target_audience: $('Topic & Format Input').item.json.target_audience, content_format: $('Topic & Format Input').item.json.content_format, language: $('Topic & Format Input').item.json.language, save_draft: true, fetch_wikimedia: false }) }}",
+        "options": { "timeout": 60000 }
+      },
+      "id": "local-ai-gen-1",
+      "name": "Local AI / Template Draft Generator",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [880, 300]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            { "name": "review_status", "value": "pending_review" },
+            { "name": "notice", "value": "Saved to Content Studio Review Queue — verify educational facts before publishing." }
+          ]
+        }
+      },
+      "id": "human-review-1",
+      "name": "Queue for Human Review",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [1100, 300]
+    }
+  ],
+  "connections": {
+    "Manual or Scheduled Trigger": { "main": [[{ "node": "Topic & Format Input", "type": "main", "index": 0 }]] },
+    "Topic & Format Input": { "main": [[{ "node": "Authorized Reference Research", "type": "main", "index": 0 }]] },
+    "Authorized Reference Research": { "main": [[{ "node": "Local AI / Template Draft Generator", "type": "main", "index": 0 }]] },
+    "Local AI / Template Draft Generator": { "main": [[{ "node": "Queue for Human Review", "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "meta": { "templateCredsSetupCompleted": true }
+}

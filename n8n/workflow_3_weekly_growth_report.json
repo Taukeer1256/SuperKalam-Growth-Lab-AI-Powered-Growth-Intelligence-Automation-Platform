@@ -1,0 +1,49 @@
+{
+  "name": "SuperKalam Growth Lab — Workflow 3: Weekly Growth Report",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": { "interval": [{ "field": "weeks", "triggerAtDay": [1], "triggerAtHour": 9 }] }
+      },
+      "id": "weekly-trigger-3",
+      "name": "Monday 9AM Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ ($env.GROWTHLAB_API_URL || 'http://localhost:8000') + '/api/analytics/overview?period_days=7' }}",
+        "options": { "timeout": 10000 }
+      },
+      "id": "fetch-metrics-3",
+      "name": "Fetch 7-Day Growth Metrics",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.GROWTHLAB_API_URL || 'http://localhost:8000') + '/api/reports/generate' }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ report_type: 'weekly', period_days: 7 }) }}",
+        "options": { "timeout": 15000 }
+      },
+      "id": "save-report-3",
+      "name": "Generate & Save Markdown Report",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [720, 300]
+    }
+  ],
+  "connections": {
+    "Monday 9AM Schedule": { "main": [[{ "node": "Fetch 7-Day Growth Metrics", "type": "main", "index": 0 }]] },
+    "Fetch 7-Day Growth Metrics": { "main": [[{ "node": "Generate & Save Markdown Report", "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "meta": { "templateCredsSetupCompleted": true }
+}

@@ -1,0 +1,67 @@
+{
+  "name": "SuperKalam Growth Lab — Workflow 2: Daily Current Affairs Quiz",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": { "interval": [{ "field": "days", "triggerAtHour": 7 }] }
+      },
+      "id": "schedule-trigger-2",
+      "name": "Daily 7AM Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            { "name": "topic", "value": "India Digital Public Infrastructure (UPI & DPDP Act)" },
+            { "name": "reference_material", "value": "Manual PIB / authorized public reference input. Verify dates and statutory provisions before approval." }
+          ]
+        }
+      },
+      "id": "manual-ref-2",
+      "name": "Authorized Reference Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.GROWTHLAB_API_URL || 'http://localhost:8000') + '/api/content/generate' }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ topic: $json.topic, content_format: 'Multiple-choice quiz', reference_material: $json.reference_material, save_draft: true }) }}",
+        "options": { "timeout": 60000 }
+      },
+      "id": "generate-quiz-2",
+      "name": "Generate MCQ Draft (Ollama / Fallback)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            { "value1": "={{ $json.review_status }}", "operation": "equals", "value2": "pending_review" }
+          ]
+        }
+      },
+      "id": "validate-structure-2",
+      "name": "Enforce Human Fact Review Gate",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [920, 300]
+    }
+  ],
+  "connections": {
+    "Daily 7AM Trigger": { "main": [[{ "node": "Authorized Reference Input", "type": "main", "index": 0 }]] },
+    "Authorized Reference Input": { "main": [[{ "node": "Generate MCQ Draft (Ollama / Fallback)", "type": "main", "index": 0 }]] },
+    "Generate MCQ Draft (Ollama / Fallback)": { "main": [[{ "node": "Enforce Human Fact Review Gate", "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "meta": { "templateCredsSetupCompleted": true }
+}

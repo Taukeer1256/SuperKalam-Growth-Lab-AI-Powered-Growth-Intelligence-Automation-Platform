@@ -1,0 +1,53 @@
+{
+  "name": "SuperKalam Growth Lab — Workflow 4: Opt-in Engagement",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "growthlab-optin-reminder",
+        "httpMethod": "POST",
+        "responseMode": "lastNode"
+      },
+      "id": "webhook-trigger-4",
+      "name": "Consent-Verified Local Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1.1,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            { "value1": "={{ $json.body.consent_verified }}", "value2": true }
+          ]
+        }
+      },
+      "id": "consent-guard-4",
+      "name": "Verify Explicit User Consent",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.GROWTHLAB_API_URL || 'http://localhost:8000') + '/api/content/generate' }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ topic: $json.body.topic || 'Daily Prelims Revision Block', content_format: 'Opt-in notification draft', save_draft: true }) }}",
+        "options": { "timeout": 30000 }
+      },
+      "id": "draft-nudge-4",
+      "name": "Generate Opt-in Reminder Draft",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [720, 240]
+    }
+  ],
+  "connections": {
+    "Consent-Verified Local Webhook": { "main": [[{ "node": "Verify Explicit User Consent", "type": "main", "index": 0 }]] },
+    "Verify Explicit User Consent": { "main": [[{ "node": "Generate Opt-in Reminder Draft", "type": "main", "index": 0 }], []] }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "meta": { "templateCredsSetupCompleted": true }
+}

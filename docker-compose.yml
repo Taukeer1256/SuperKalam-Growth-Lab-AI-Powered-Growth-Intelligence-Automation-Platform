@@ -1,0 +1,62 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: growthlab-backend
+    ports:
+      - "8000:8000"
+    environment:
+      APP_NAME: "SuperKalam Growth Lab"
+      APP_ENV: "production"
+      DEMO_MODE: "true"
+      DATABASE_URL: "sqlite:///./data/growthlab.db"
+      AI_PROVIDER: "ollama"
+      OLLAMA_BASE_URL: "http://host.docker.internal:11434"
+      OLLAMA_MODEL: "qwen2.5:3b"
+      AI_TIMEOUT_SECONDS: "60"
+      CORS_ORIGINS: "http://localhost:3000,http://127.0.0.1:3000"
+      ENABLE_EXTERNAL_RESEARCH: "false"
+    volumes:
+      - growthlab_data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: "http://localhost:8000"
+    container_name: growthlab-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: "http://localhost:8000"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  # Optional self-hosted n8n automation service (start with: docker compose --profile automation up)
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: growthlab-n8n
+    profiles: ["automation"]
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_HOST=localhost
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - GENERIC_TIMEZONE=Asia/Kolkata
+      - N8N_SECURE_COOKIE=false
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./n8n:/workflows:ro
+
+volumes:
+  growthlab_data:
+  n8n_data:
