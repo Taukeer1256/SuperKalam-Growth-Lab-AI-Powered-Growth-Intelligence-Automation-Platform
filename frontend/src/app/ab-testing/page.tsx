@@ -5,6 +5,7 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  Cell,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -328,14 +329,20 @@ export default function ABTestingPage() {
         <div className="lg:col-span-7 space-y-5">
           {result && (
             <>
-              <Card>
+              <Card
+                className={
+                  result.is_statistically_significant
+                    ? "border-border bg-pastel-mint"
+                    : "bg-surface"
+                }
+              >
                 <CardContent className="p-5 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       {result.is_statistically_significant ? (
-                        <CheckCircle2 className="h-5 w-5 text-[#34D399]" />
+                        <CheckCircle2 className="h-5 w-5 text-success" />
                       ) : (
-                        <HelpCircle className="h-5 w-5 text-[#FBBF24]" />
+                        <HelpCircle className="h-5 w-5 text-warning" />
                       )}
                       <h3 className="text-base font-semibold text-foreground">
                         {result.is_statistically_significant
@@ -355,7 +362,7 @@ export default function ABTestingPage() {
 
                   {/* Primary Metric Strip */}
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                    <div className="rounded-lg border border-border bg-elevated/40 p-3">
+                    <div className="rounded-xl border border-border bg-surface p-3 shadow-soft">
                       <div className="text-[11px] text-muted-foreground">Control CR</div>
                       <div className="mt-1 text-xl font-semibold tabular-nums">
                         {result.control_rate_pct.toFixed(2)}%
@@ -364,7 +371,7 @@ export default function ABTestingPage() {
                         {formatNumber(result.control_conversions)}/{formatNumber(result.control_visitors)}
                       </div>
                     </div>
-                    <div className="rounded-lg border border-border bg-elevated/40 p-3">
+                    <div className="rounded-xl border border-border bg-surface p-3 shadow-soft">
                       <div className="text-[11px] text-muted-foreground">Variant CR</div>
                       <div className="mt-1 text-xl font-semibold tabular-nums">
                         {result.variant_rate_pct.toFixed(2)}%
@@ -373,7 +380,7 @@ export default function ABTestingPage() {
                         {formatNumber(result.variant_conversions)}/{formatNumber(result.variant_visitors)}
                       </div>
                     </div>
-                    <div className="rounded-lg border border-border bg-elevated/40 p-3">
+                    <div className="rounded-xl border border-border bg-surface p-3 shadow-soft">
                       <div className="text-[11px] text-muted-foreground">Relative Uplift</div>
                       <div className="mt-1 text-xl font-semibold tabular-nums text-primary-accent">
                         {result.relative_uplift_pct >= 0 ? "+" : ""}
@@ -384,15 +391,15 @@ export default function ABTestingPage() {
                         {result.absolute_improvement_pct.toFixed(2)}pp diff
                       </div>
                     </div>
-                    <div className="rounded-lg border border-border bg-elevated/40 p-3">
+                    <div className="rounded-xl border border-border bg-surface p-3 shadow-soft">
                       <div className="text-[11px] text-muted-foreground">Sample Adequacy</div>
                       <div className="mt-1 text-xl font-semibold tabular-nums">
                         {result.sample_adequacy_pct.toFixed(0)}%
                       </div>
-                      <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-border">
+                      <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-elevated">
                         <div
                           className={`h-full rounded-full ${
-                            result.sample_adequacy_pct >= 100 ? "bg-[#34D399]" : "bg-[#FBBF24]"
+                            result.sample_adequacy_pct >= 100 ? "bg-mint" : "bg-yellow"
                           }`}
                           style={{ width: `${Math.min(100, result.sample_adequacy_pct)}%` }}
                         />
@@ -408,14 +415,14 @@ export default function ABTestingPage() {
                     confidenceLevel={result.confidence_level_pct}
                   />
 
-                  {/* Warnings */}
+                  {/* Warnings (Pale Yellow) */}
                   {result.warnings.length > 0 && (
-                    <div className="rounded-lg border border-amber-500/30 bg-amber-500/8 p-3 text-xs space-y-1">
-                      <div className="font-semibold flex items-center gap-1.5 text-[#FBBF24]">
+                    <div className="rounded-xl border border-yellow/40 bg-pastel-yellow p-3.5 text-xs space-y-1">
+                      <div className="font-semibold flex items-center gap-1.5 text-[#9B6E09] dark:text-[#F8CD59]">
                         <AlertTriangle className="h-3.5 w-3.5" /> Power &amp; Sample Diagnostics
                       </div>
                       {result.warnings.map((w, idx) => (
-                        <div key={idx} className="text-muted-foreground">
+                        <div key={idx} className="text-foreground/85">
                           • {w}
                         </div>
                       ))}
@@ -423,7 +430,7 @@ export default function ABTestingPage() {
                   )}
 
                   {/* Recommended Next Action */}
-                  <div className="rounded-lg border border-primary/25 bg-primary/8 p-3.5 text-xs space-y-1">
+                  <div className="rounded-xl border border-border bg-pastel-purple p-3.5 text-xs space-y-1">
                     <div className="font-semibold text-foreground">Recommended next action</div>
                     <p className="text-muted-foreground leading-relaxed">
                       {getRecommendedAction(result)}
@@ -498,11 +505,13 @@ export default function ABTestingPage() {
                       <Bar
                         dataKey="conversion_rate"
                         name="Conversion Rate (%)"
-                        fill={CHART_THEME.indigoSolid}
-                        radius={[6, 6, 0, 0]}
+                        radius={[8, 8, 0, 0]}
                         barSize={56}
                         isAnimationActive={false}
-                      />
+                      >
+                        <Cell fill={CHART_THEME.indigo} />
+                        <Cell fill={CHART_THEME.coral} />
+                      </Bar>
                     </BarChart>
                   </ResponsiveContainer>
                 </CardContent>

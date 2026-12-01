@@ -28,6 +28,8 @@ import {
   CardTitle,
   CollapsibleSection,
   Input,
+  PastelIcon,
+  PastelTone,
   Select,
   Skeleton,
   Textarea,
@@ -47,6 +49,19 @@ const CONTENT_FORMATS = [
   "Landing page copy",
   "Opt-in notification draft",
 ];
+
+const FORMAT_TONES: Record<string, PastelTone> = {
+  "SEO blog draft": "mint",
+  "Instagram carousel": "coral",
+  "YouTube video script": "purple",
+  "Short video script": "yellow",
+  "LinkedIn post": "cyan",
+  "Email newsletter": "mint",
+  "Study notes": "indigo",
+  "Multiple-choice quiz": "coral",
+  "Landing page copy": "purple",
+  "Opt-in notification draft": "yellow",
+};
 
 export default function ContentStudioPage() {
   const apiBaseUrl = useApiBaseUrl();
@@ -203,10 +218,10 @@ export default function ContentStudioPage() {
 
       {/* 3-Column Desktop Workspace */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 items-start">
-        {/* LEFT: Formats & Saved Drafts */}
-        <Card className="lg:col-span-3">
+        {/* LEFT: Soft Lavender Navigation Panel */}
+        <Card className="lg:col-span-3 bg-sidebar/90">
           <CardHeader className="pb-2">
-            <div className="inline-flex w-full rounded-lg border border-border bg-elevated/60 p-0.5 text-[11px]">
+            <div className="inline-flex w-full rounded-xl border border-border bg-surface p-1 text-[11px]">
               {(
                 [
                   { id: "drafts", label: `Drafts (${history.length})` },
@@ -218,9 +233,9 @@ export default function ContentStudioPage() {
                   key={t.id}
                   type="button"
                   onClick={() => setLeftTab(t.id)}
-                  className={`flex-1 rounded-md px-2 py-1 font-medium transition-colors ${
+                  className={`flex-1 rounded-lg px-2 py-1 font-medium transition-all ${
                     leftTab === t.id
-                      ? "bg-surface text-foreground shadow-xs"
+                      ? "bg-primary text-white shadow-soft"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
@@ -237,15 +252,20 @@ export default function ContentStudioPage() {
                   key={f}
                   type="button"
                   onClick={() => setContentFormat(f)}
-                  className={`flex w-full items-center justify-between rounded-lg border px-3 py-2 text-left text-xs transition-colors ${
+                  className={`flex w-full items-center justify-between gap-2.5 rounded-xl px-2.5 py-2 text-left text-xs transition-all ${
                     contentFormat === f
-                      ? "border-primary/40 bg-primary/12 font-medium text-foreground"
-                      : "border-border bg-elevated/30 text-muted-foreground hover:text-foreground"
+                      ? "bg-surface font-semibold text-foreground shadow-soft"
+                      : "text-muted-foreground hover:bg-surface/70 hover:text-foreground"
                   }`}
                 >
-                  <span>{f}</span>
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <PastelIcon tone={FORMAT_TONES[f] || "indigo"} size="sm">
+                      <Sparkles className="h-3.5 w-3.5" />
+                    </PastelIcon>
+                    <span className="truncate">{f}</span>
+                  </div>
                   {contentFormat === f && (
-                    <span className="h-1.5 w-1.5 rounded-full bg-primary-accent" />
+                    <span className="h-2 w-2 shrink-0 rounded-full bg-coral" />
                   )}
                 </button>
               ))}
@@ -272,10 +292,10 @@ export default function ContentStudioPage() {
                         setSelected(item);
                         setEditing(false);
                       }}
-                      className={`w-full rounded-lg border p-2.5 text-left text-xs transition-colors ${
+                      className={`w-full rounded-xl p-3 text-left text-xs transition-all ${
                         selected?.id === item.id
-                          ? "border-primary/50 bg-primary/10"
-                          : "border-border bg-elevated/25 hover:bg-elevated/60"
+                          ? "bg-surface shadow-soft ring-1 ring-primary/20"
+                          : "bg-surface/65 hover:bg-surface"
                       }`}
                     >
                       <div className="flex items-center justify-between gap-1.5">
@@ -295,7 +315,7 @@ export default function ContentStudioPage() {
                           {item.review_status.replace("_", " ")}
                         </Badge>
                       </div>
-                      <div className="mt-1 line-clamp-2 font-medium text-foreground">
+                      <div className="mt-1 line-clamp-2 font-semibold text-foreground">
                         {item.title}
                       </div>
                     </button>
@@ -503,7 +523,7 @@ export default function ContentStudioPage() {
                       >
                         <Edit3 className="h-3.5 w-3.5" /> {editing ? "Preview" : "Edit"}
                       </Button>
-                      <Button size="sm" variant="outline" onClick={handleCopy}>
+                      <Button size="sm" variant="coral" onClick={handleCopy}>
                         {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                         Copy
                       </Button>
@@ -526,8 +546,8 @@ export default function ContentStudioPage() {
                 </CardHeader>
 
                 <CardContent className="space-y-4 pt-4">
-                  <div className="rounded-lg border border-amber-500/30 bg-amber-500/8 px-3 py-2 text-[11px] text-muted-foreground">
-                    <strong className="text-foreground">Editorial Verification Required:</strong>{" "}
+                  <div className="rounded-xl border border-yellow/40 bg-pastel-yellow px-3.5 py-2.5 text-[11px] text-foreground/90">
+                    <strong className="font-semibold">Editorial Verification Required:</strong>{" "}
                     {selected.fact_check_notice}
                   </div>
 
@@ -585,18 +605,18 @@ export default function ContentStudioPage() {
                     <Button
                       size="sm"
                       variant="outline"
-                      className="flex-1"
+                      className="flex-1 border-mint/40 hover:bg-pastel-mint"
                       onClick={() => handleReviewStatus("approved")}
                     >
-                      <CheckCircle2 className="h-3.5 w-3.5 text-[#34D399]" /> Approve
+                      <CheckCircle2 className="h-3.5 w-3.5 text-success" /> Approve
                     </Button>
                     <Button
                       size="sm"
                       variant="outline"
-                      className="flex-1"
+                      className="flex-1 border-destructive/30 hover:bg-pastel-coral"
                       onClick={() => handleReviewStatus("rejected")}
                     >
-                      <XCircle className="h-3.5 w-3.5 text-[#F87171]" /> Reject
+                      <XCircle className="h-3.5 w-3.5 text-destructive" /> Reject
                     </Button>
                   </div>
                 </div>

@@ -152,15 +152,15 @@ export default function FunnelPage() {
         title="Conversion funnel & simulator"
         description="Analyze AARRR stage counts, conversion denominators, and model hypothetical stage-lift projections."
         actions={
-          <div className="inline-flex rounded-lg border border-border bg-surface p-0.5">
+          <div className="inline-flex rounded-full border border-border bg-surface p-1 shadow-soft">
             {[7, 30, 90].map((d) => (
               <button
                 key={d}
                 type="button"
                 onClick={() => setPeriodDays(d)}
-                className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+                className={`rounded-full px-3.5 py-1 text-xs font-semibold transition-all ${
                   periodDays === d
-                    ? "bg-primary text-white"
+                    ? "bg-coral text-white shadow-soft"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -176,10 +176,10 @@ export default function FunnelPage() {
 
       {!loading && !error && data && (
         <>
-          <Card className="border-amber-500/30 bg-amber-500/8">
+          <Card className="border-yellow/40 bg-pastel-yellow">
             <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
               <div className="flex items-center gap-3">
-                <AlertTriangle className="h-5 w-5 text-[#FBBF24] shrink-0" />
+                <AlertTriangle className="h-5 w-5 text-[#9B6E09] dark:text-[#F8CD59] shrink-0" />
                 <div>
                   <div className="text-sm font-semibold text-foreground">
                     Largest Funnel Bottleneck: {data.largest_bottleneck.stage} (
@@ -217,7 +217,7 @@ export default function FunnelPage() {
                   <div className="space-y-1.5 rounded-lg border border-border bg-elevated/40 p-2.5">
                     <div className="flex justify-between">
                       <span className="text-muted-foreground">Stage-to-stage:</span>
-                      <span className="font-semibold tabular-nums text-[#34D399]">
+                      <span className="font-semibold tabular-nums text-success">
                         {st.stage_conversion_pct.toFixed(1)}%
                       </span>
                     </div>
@@ -229,7 +229,7 @@ export default function FunnelPage() {
                     </div>
                     <div className="flex justify-between">
                       <span className="text-muted-foreground">Drop-off:</span>
-                      <span className="font-semibold tabular-nums text-[#F87171]">
+                      <span className="font-semibold tabular-nums text-destructive">
                         {st.drop_off_pct.toFixed(1)}%
                       </span>
                     </div>
@@ -246,7 +246,7 @@ export default function FunnelPage() {
 
           {/* Transparent Denominator Verification Card */}
           {denominatorAuditFlags.length > 0 && (
-            <Card className="border-primary/25 bg-primary/5">
+            <Card className="border-border bg-pastel-purple">
               <CardContent className="p-4 text-xs space-y-1.5">
                 <div className="flex items-center gap-2 font-semibold text-foreground">
                   <Info className="h-4 w-4 text-primary-accent" />
@@ -348,33 +348,33 @@ export default function FunnelPage() {
                 </Button>
 
                 {simResult && (
-                  <div className="rounded-xl border border-border bg-elevated/45 p-3.5 space-y-2.5">
-                    <div className="text-[11px] font-semibold uppercase tracking-wider text-[#FBBF24]">
+                  <div className="rounded-2xl border border-border bg-elevated p-4 space-y-2.5">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-[#9B6E09] dark:text-[#F8CD59]">
                       {simResult.projection_label}
                     </div>
                     <div className="grid grid-cols-3 gap-2 text-xs">
-                      <div className="rounded-lg border border-border bg-surface p-2.5">
+                      <div className="rounded-xl border border-border bg-surface p-2.5 shadow-soft">
                         <div className="text-muted-foreground">Projected Paid</div>
                         <div className="text-base font-semibold tabular-nums">
                           {formatNumber(simResult.projected_stages.Paid)}
                         </div>
                         <div
-                          className={`text-[10px] tabular-nums ${
-                            simResult.incremental_paid_users >= 0 ? "text-[#34D399]" : "text-[#F87171]"
+                          className={`text-[10px] font-medium tabular-nums ${
+                            simResult.incremental_paid_users >= 0 ? "text-success" : "text-destructive"
                           }`}
                         >
                           {simResult.incremental_paid_users >= 0 ? "+" : ""}
                           {simResult.incremental_paid_users} vs baseline
                         </div>
                       </div>
-                      <div className="rounded-lg border border-border bg-surface p-2.5">
+                      <div className="rounded-xl border border-border bg-surface p-2.5 shadow-soft">
                         <div className="text-muted-foreground">Projected MRR</div>
                         <div className="text-base font-semibold tabular-nums">
                           {formatINR(simResult.projected_mrr_inr)}
                         </div>
                         <div
-                          className={`text-[10px] tabular-nums ${
-                            simResult.incremental_mrr_inr >= 0 ? "text-[#34D399]" : "text-[#F87171]"
+                          className={`text-[10px] font-medium tabular-nums ${
+                            simResult.incremental_mrr_inr >= 0 ? "text-success" : "text-destructive"
                           }`}
                         >
                           {simResult.incremental_mrr_inr >= 0 ? "+" : ""}

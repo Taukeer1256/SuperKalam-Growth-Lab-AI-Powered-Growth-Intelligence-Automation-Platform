@@ -130,23 +130,23 @@ export default function StrategyPage() {
                 1. Strategic Thesis: Diagnostic Value Before Signup
               </h3>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 text-xs">
-                <div className="rounded-lg border border-border bg-elevated/40 p-3.5 space-y-1">
+                <div className="rounded-2xl border border-border bg-pastel-mint p-4 space-y-1.5">
                   <Badge variant="success">Verified Observation</Badge>
-                  <p className="text-muted-foreground leading-relaxed pt-1">
+                  <p className="text-foreground/85 leading-relaxed pt-1">
                     SuperKalam is a YC-backed AI education startup focused on personalized UPSC prep
                     and rapid learning feedback loops.
                   </p>
                 </div>
-                <div className="rounded-lg border border-border bg-elevated/40 p-3.5 space-y-1">
+                <div className="rounded-2xl border border-border bg-pastel-purple p-4 space-y-1.5">
                   <Badge variant="default">Strategic Hypothesis</Badge>
-                  <p className="text-muted-foreground leading-relaxed pt-1">
+                  <p className="text-foreground/85 leading-relaxed pt-1">
                     Replacing generic signup gates with a 5-minute UPSC Readiness Diagnostic + Day-1
                     study plan will lower blended CAC and lift activation.
                   </p>
                 </div>
-                <div className="rounded-lg border border-border bg-elevated/40 p-3.5 space-y-1">
+                <div className="rounded-2xl border border-border bg-pastel-yellow p-4 space-y-1.5">
                   <Badge variant="warning">Synthetic Projection</Badge>
-                  <p className="text-muted-foreground leading-relaxed pt-1">
+                  <p className="text-foreground/85 leading-relaxed pt-1">
                     In the 95-day synthetic model, Activation and D7 retention drive greater MRR
                     leverage than increasing top-of-funnel paid ad spend.
                   </p>
@@ -272,14 +272,14 @@ export default function StrategyPage() {
               </div>
 
               {top3.length > 0 && (
-                <div className="rounded-lg border border-primary/25 bg-primary/8 p-4 text-xs space-y-1.5">
+                <div className="rounded-2xl border border-border bg-pastel-purple p-4 text-xs space-y-1.5">
                   <div className="font-semibold text-foreground">Top 3 ICE Priorities</div>
                   {top3.map((e, i) => (
                     <div key={e.id} className="text-muted-foreground">
                       <strong className="text-foreground">
                         {i + 1}. {e.name}
                       </strong>{" "}
-                      (ICE <span className="font-mono text-primary-accent">{e.ice_score}</span> ·{" "}
+                      (ICE <span className="font-mono font-semibold text-primary-accent">{e.ice_score}</span> ·{" "}
                       {e.funnel_stage}) — KPI: {e.primary_metric}
                     </div>
                   ))}

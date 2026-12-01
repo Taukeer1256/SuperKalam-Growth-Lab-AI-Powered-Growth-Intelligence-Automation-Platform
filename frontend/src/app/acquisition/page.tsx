@@ -107,15 +107,15 @@ export default function AcquisitionPage() {
         title="Acquisition & UTM lab"
         description="Compare organic, social, referral, owned, and paid channels alongside campaign link attribution."
         actions={
-          <div className="inline-flex rounded-lg border border-border bg-surface p-0.5">
+          <div className="inline-flex rounded-full border border-border bg-surface p-1 shadow-soft">
             {[7, 30, 90].map((d) => (
               <button
                 key={d}
                 type="button"
                 onClick={() => setPeriodDays(d)}
-                className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+                className={`rounded-full px-3.5 py-1 text-xs font-semibold transition-all ${
                   periodDays === d
-                    ? "bg-primary text-white"
+                    ? "bg-coral text-white shadow-soft"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >

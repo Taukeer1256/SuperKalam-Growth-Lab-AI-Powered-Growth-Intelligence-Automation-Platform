@@ -27,11 +27,21 @@ import {
   CardHeader,
   CardTitle,
   Input,
+  PastelIcon,
+  PastelTone,
   Select,
   SlideOverDrawer,
   Textarea,
 } from "@/components/ui/primitives";
 import { DashboardSkeleton, ErrorState, PageHeader } from "@/components/ui/StateBanners";
+
+const STAGE_TONES: Record<string, PastelTone> = {
+  Acquisition: "purple",
+  Activation: "coral",
+  Retention: "mint",
+  Revenue: "yellow",
+  Referral: "cyan",
+};
 
 const experimentSchema = z.object({
   name: z.string().min(3, "Name must be at least 3 characters"),
@@ -65,10 +75,10 @@ const KANBAN_STATUSES: Array<ExperimentItem["status"]> = [
 
 function statusBadgeVariant(status: ExperimentItem["status"]) {
   if (status === "Running") return "success";
-  if (status === "Designing") return "warning";
+  if (status === "Designing") return "coral";
   if (status === "Analyzed") return "default";
   if (status === "Archived") return "outline";
-  return "secondary";
+  return "warning";
 }
 
 export default function ExperimentsPage() {
@@ -230,32 +240,32 @@ export default function ExperimentsPage() {
         }
       />
 
-      {/* Compact Linear-inspired Filter Bar */}
-      <div className="flex flex-wrap items-center gap-2.5 rounded-xl border border-border bg-surface p-3">
+      {/* Compact Fintech Filter Bar */}
+      <div className="flex flex-wrap items-center gap-2.5 rounded-2xl border border-border bg-surface p-3 shadow-soft">
         <div className="relative flex-1 min-w-[200px]">
-          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+          <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder="Filter experiments by name or hypothesis..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-8 h-9"
+            className="pl-9 h-9 rounded-full"
           />
         </div>
-        <Select value={stageFilter} onChange={(e) => setStageFilter(e.target.value)} className="w-36 h-9">
+        <Select value={stageFilter} onChange={(e) => setStageFilter(e.target.value)} className="w-36 h-9 rounded-full">
           {STAGES.map((s) => (
             <option key={s} value={s}>
               {s === "all" ? "All stages" : s}
             </option>
           ))}
         </Select>
-        <Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="w-36 h-9">
+        <Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="w-36 h-9 rounded-full">
           {STATUSES.map((s) => (
             <option key={s} value={s}>
               {s === "all" ? "All statuses" : s}
             </option>
           ))}
         </Select>
-        <Select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="w-36 h-9">
+        <Select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="w-36 h-9 rounded-full">
           <option value="ice_score">Sort: ICE Score</option>
           <option value="impact_score">Sort: Impact</option>
           <option value="confidence_score">Sort: Confidence</option>
@@ -264,6 +274,7 @@ export default function ExperimentsPage() {
         <Button
           size="sm"
           variant="outline"
+          className="rounded-full h-9"
           onClick={() => setSortOrder((o) => (o === "desc" ? "asc" : "desc"))}
         >
           {sortOrder === "desc" ? "High → Low" : "Low → High"}
@@ -311,9 +322,14 @@ export default function ExperimentsPage() {
                       </div>
                     </td>
                     <td className="py-2.5 px-3">
-                      <span className="text-[11px] font-medium text-muted-foreground">
-                        {exp.funnel_stage}
-                      </span>
+                      <div className="inline-flex items-center gap-2">
+                        <PastelIcon tone={STAGE_TONES[exp.funnel_stage] || "indigo"} size="sm" className="h-6 w-6 rounded-md">
+                          <FlaskConical className="h-3 w-3" />
+                        </PastelIcon>
+                        <span className="text-[11px] font-medium text-muted-foreground">
+                          {exp.funnel_stage}
+                        </span>
+                      </div>
                     </td>
                     <td className="py-2.5 px-3 text-center font-mono tabular-nums text-muted-foreground">
                       {exp.impact_score} · {exp.confidence_score} · {exp.ease_score}
@@ -371,7 +387,7 @@ export default function ExperimentsPage() {
           {KANBAN_STATUSES.map((col) => {
             const colItems = items.filter((e) => e.status === col);
             return (
-              <Card key={col} className="bg-sidebar/70">
+              <Card key={col} className="bg-sidebar/90 shadow-none">
                 <CardHeader className="pb-2">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
@@ -380,16 +396,25 @@ export default function ExperimentsPage() {
                     </div>
                   </div>
                 </CardHeader>
-                <CardContent className="space-y-2.5">
+                <CardContent className="space-y-3">
                   {colItems.map((exp) => (
                     <div
                       key={exp.id}
-                      className="rounded-lg border border-border bg-surface p-3 text-xs space-y-2 transition-colors hover:border-primary/40"
+                      className="rounded-2xl border border-border bg-surface p-3.5 text-xs space-y-2.5 shadow-soft transition-all hover:shadow-soft-hover hover:-translate-y-0.5"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[11px] font-medium text-muted-foreground">
-                          {exp.funnel_stage}
-                        </span>
+                        <div className="flex items-center gap-2 min-w-0">
+                          <PastelIcon
+                            tone={STAGE_TONES[exp.funnel_stage] || "indigo"}
+                            size="sm"
+                            className="h-6 w-6 rounded-lg"
+                          >
+                            <FlaskConical className="h-3 w-3" />
+                          </PastelIcon>
+                          <span className="text-[11px] font-medium text-muted-foreground">
+                            {exp.funnel_stage}
+                          </span>
+                        </div>
                         <Badge variant="default" className="font-mono tabular-nums">
                           ICE {exp.ice_score}
                         </Badge>

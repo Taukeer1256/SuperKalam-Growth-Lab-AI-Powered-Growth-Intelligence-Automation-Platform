@@ -91,8 +91,8 @@ export default function AutomationsPage() {
         description="Downloadable self-hosted n8n workflow blueprints, dry-run trigger simulator, and local guardrail logs."
       />
 
-      <div className="flex items-center gap-2.5 rounded-lg border border-border bg-surface px-3.5 py-2 text-xs text-muted-foreground">
-        <ShieldAlert className="h-4 w-4 shrink-0 text-amber-400" />
+      <div className="flex items-center gap-2.5 rounded-2xl border border-yellow/40 bg-pastel-yellow px-4 py-2.5 text-xs text-foreground/85">
+        <ShieldAlert className="h-4 w-4 shrink-0 text-[#9B6E09] dark:text-[#F8CD59]" />
         <span>
           <strong className="font-medium text-foreground">Human-in-the-Loop Automation Policy:</strong> n8n is optional for core usage. All 5 importable JSON blueprints use configurable environment URLs (zero hardcoded secrets) and block unverified auto-publishing or unconsented messaging.
         </span>
@@ -122,7 +122,7 @@ export default function AutomationsPage() {
                     </Badge>
                   </div>
                   <p className="text-xs text-muted-foreground">{wf.description}</p>
-                  <div className="text-[11px] text-emerald-400">{wf.safety_guardrail}</div>
+                  <div className="text-[11px] font-medium text-success">{wf.safety_guardrail}</div>
                 </CardContent>
               </Card>
             ))}

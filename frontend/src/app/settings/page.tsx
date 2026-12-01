@@ -175,8 +175,8 @@ export default function SettingsPage() {
               </div>
             )}
 
-            <div className="rounded-lg border border-border bg-elevated/50 p-3.5 space-y-1.5">
-              <div className="font-semibold flex items-center gap-1.5 text-emerald-400">
+            <div className="rounded-2xl border border-border bg-pastel-mint p-4 space-y-1.5">
+              <div className="font-semibold flex items-center gap-1.5 text-success">
                 <ShieldCheck className="h-4 w-4" /> Built-in privacy &amp; security controls
               </div>
               <ul className="space-y-1 text-muted-foreground">

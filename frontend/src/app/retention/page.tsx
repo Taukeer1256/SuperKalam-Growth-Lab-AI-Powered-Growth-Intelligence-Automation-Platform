@@ -46,12 +46,12 @@ interface RetentionData {
 }
 
 function heatCellColor(val: number | null): string {
-  if (val === null) return "bg-elevated/30 text-muted-foreground";
-  if (val >= 70) return "bg-emerald-500/75 text-white";
-  if (val >= 45) return "bg-emerald-500/45 text-foreground";
-  if (val >= 28) return "bg-emerald-500/25 text-foreground";
-  if (val >= 15) return "bg-amber-500/25 text-foreground";
-  return "bg-rose-500/25 text-foreground";
+  if (val === null) return "bg-elevated text-text-muted";
+  if (val >= 70) return "bg-[#28B88A] text-white font-semibold";
+  if (val >= 45) return "bg-[#45CDB0]/45 text-foreground";
+  if (val >= 28) return "bg-pastel-mint text-[#1D8E71] dark:text-[#45CDB0]";
+  if (val >= 15) return "bg-pastel-yellow text-[#9B6E09] dark:text-[#F8CD59]";
+  return "bg-pastel-coral text-[#C95238] dark:text-[#FF9276]";
 }
 
 export default function RetentionPage() {
@@ -83,15 +83,15 @@ export default function RetentionPage() {
         title="Retention & cohort analytics"
         description="DAU/WAU/MAU stickiness, D1/D7/D30 return decay, weekly cohort heatmaps, and non-manipulative retention levers."
         actions={
-          <div className="inline-flex rounded-lg border border-border bg-surface p-0.5">
+          <div className="inline-flex rounded-full border border-border bg-surface p-1 shadow-soft">
             {[14, 30, 60].map((d) => (
               <button
                 key={d}
                 type="button"
                 onClick={() => setPeriodDays(d)}
-                className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+                className={`rounded-full px-3.5 py-1 text-xs font-semibold transition-all ${
                   periodDays === d
-                    ? "bg-primary text-white"
+                    ? "bg-coral text-white shadow-soft"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -205,19 +205,19 @@ export default function RetentionPage() {
               </div>
               <div className="flex flex-wrap items-center gap-2 text-[10px] text-muted-foreground">
                 <span className="inline-flex items-center gap-1">
-                  <span className="h-2.5 w-2.5 rounded-xs bg-emerald-500/75" /> ≥70%
+                  <span className="h-2.5 w-2.5 rounded bg-[#28B88A]" /> ≥70%
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <span className="h-2.5 w-2.5 rounded-xs bg-emerald-500/45" /> 45–69%
+                  <span className="h-2.5 w-2.5 rounded bg-[#45CDB0]/50" /> 45–69%
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <span className="h-2.5 w-2.5 rounded-xs bg-emerald-500/25" /> 28–44%
+                  <span className="h-2.5 w-2.5 rounded bg-pastel-mint border border-mint/40" /> 28–44%
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <span className="h-2.5 w-2.5 rounded-xs bg-amber-500/25" /> 15–27%
+                  <span className="h-2.5 w-2.5 rounded bg-pastel-yellow border border-yellow/40" /> 15–27%
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <span className="h-2.5 w-2.5 rounded-xs bg-rose-500/25" /> &lt;15%
+                  <span className="h-2.5 w-2.5 rounded bg-pastel-coral border border-coral/40" /> &lt;15%
                 </span>
               </div>
             </CardHeader>
@@ -304,7 +304,7 @@ export default function RetentionPage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <ShieldCheck className="h-4 w-4 text-[#34D399]" /> Ethical retention interventions
+                <ShieldCheck className="h-4 w-4 text-success" /> Ethical retention interventions
               </CardTitle>
               <CardDescription>
                 Designed around aspirant progress &amp; voluntary habits without manipulative streaks

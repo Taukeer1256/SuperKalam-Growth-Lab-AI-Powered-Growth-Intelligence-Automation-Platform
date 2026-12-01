@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Bot, Send, Sparkles } from "lucide-react";
 import { useAppContext } from "@/components/providers";
+import { CopilotIllustration } from "@/components/brand/GrowthLabLogo";
 import { apiFetch } from "@/lib/api";
 import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Input } from "@/components/ui/primitives";
 import { MarkdownViewer } from "@/components/ui/MarkdownViewer";
@@ -100,15 +101,15 @@ export default function CopilotPage() {
         title="AI growth copilot"
         description="Metric-grounded analyst querying SQLite datasets via controlled backend functions, separating observed data from hypotheses."
         actions={
-          <div className="inline-flex rounded-lg border border-border bg-surface p-0.5">
+          <div className="inline-flex rounded-full border border-border bg-surface p-1 shadow-soft">
             {[7, 30, 90].map((d) => (
               <button
                 key={d}
                 type="button"
                 onClick={() => setPeriodDays(d)}
-                className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+                className={`rounded-full px-3.5 py-1 text-xs font-semibold transition-all ${
                   periodDays === d
-                    ? "bg-primary text-white"
+                    ? "bg-coral text-white shadow-soft"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -120,46 +121,65 @@ export default function CopilotPage() {
       />
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 items-start">
-        <Card className="lg:col-span-4">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
+        <Card className="lg:col-span-4 bg-sidebar/95">
+          <CardHeader className="pb-3">
+            <div className="mb-2 flex items-center gap-3 rounded-2xl bg-[#39358B] p-3.5 text-white shadow-soft">
+              <CopilotIllustration className="h-11 w-11 shrink-0" />
+              <div className="min-w-0">
+                <div className="text-xs font-semibold">GrowthLab Analyst</div>
+                <div className="text-[11px] text-white/75">
+                  SQLite-grounded metrics · zero fabrication
+                </div>
+              </div>
+            </div>
+            <CardTitle className="flex items-center gap-2 pt-1">
               <Sparkles className="h-4 w-4 text-primary-accent" /> Prompt library
             </CardTitle>
             <CardDescription>
-              Ask any strategic question grounded in current synthetic telemetry
+              Tap a starter prompt or ask your own growth question
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-2">
-            {SUGGESTED_QUESTIONS.map((q) => (
-              <button
-                key={q}
-                type="button"
-                disabled={sending}
-                onClick={() => ask(q)}
-                className="w-full rounded-lg border border-border bg-elevated/35 px-3 py-2 text-left text-xs text-foreground transition-colors hover:border-primary/40 hover:bg-primary/10 disabled:opacity-50"
-              >
-                {q}
-              </button>
-            ))}
+            {SUGGESTED_QUESTIONS.map((q, idx) => {
+              const cardTones = [
+                "hover:bg-pastel-purple hover:border-border",
+                "hover:bg-pastel-coral hover:border-border",
+                "hover:bg-pastel-mint hover:border-border",
+                "hover:bg-pastel-cyan hover:border-border",
+              ];
+              return (
+                <button
+                  key={q}
+                  type="button"
+                  disabled={sending}
+                  onClick={() => ask(q)}
+                  className={`w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-left text-xs font-medium text-foreground shadow-soft transition-all disabled:opacity-50 ${
+                    cardTones[idx % cardTones.length]
+                  }`}
+                >
+                  {q}
+                </button>
+              );
+            })}
           </CardContent>
         </Card>
 
-        <Card className="lg:col-span-8 flex flex-col min-h-[580px]">
+        <Card className="lg:col-span-8 flex flex-col min-h-[600px] bg-surface">
           <CardHeader className="border-b border-border">
             <div className="flex items-center justify-between">
               <CardTitle className="flex items-center gap-2">
                 <Bot className="h-4 w-4 text-primary-accent" /> Growth analyst thread
               </CardTitle>
-              <Badge variant="outline">Evidence-Grounded Mode</Badge>
+              <Badge variant="default">Evidence-Grounded Mode</Badge>
             </div>
             <CardDescription>
-              Never fabricates unavailable metrics; distinguishes observations from proposed experiments.
+              Distinguishes observed synthetic telemetry from proposed experiments.
             </CardDescription>
           </CardHeader>
 
-          <CardContent className="flex-1 overflow-y-auto space-y-4 p-4 pb-6 max-h-[540px]">
+          <CardContent className="flex-1 overflow-y-auto space-y-4 p-5 max-h-[540px]">
             {history.length === 0 && (
-              <div className="rounded-xl border border-dashed border-border p-8 text-center text-xs text-muted-foreground">
+              <div className="rounded-2xl border border-dashed border-border bg-elevated/60 p-8 text-center text-xs text-muted-foreground">
                 Select a prompt on the left or ask any growth question below to inspect synthetic metrics, bottlenecks, and ICE priorities.
               </div>
             )}
@@ -167,10 +187,10 @@ export default function CopilotPage() {
             {history.map((m) => (
               <div
                 key={m.id}
-                className={`rounded-xl border p-4 text-sm ${
+                className={`rounded-2xl border p-4 text-sm ${
                   m.role === "user"
-                    ? "ml-auto max-w-xl border-primary/30 bg-primary/10"
-                    : "border-border bg-elevated/25"
+                    ? "ml-auto max-w-xl border-border bg-pastel-purple"
+                    : "border-border bg-elevated shadow-soft"
                 }`}
               >
                 <div className="mb-2 flex items-center justify-between gap-2">
@@ -187,8 +207,10 @@ export default function CopilotPage() {
                     <MarkdownViewer content={m.message} />
 
                     {m.evidence?.observations && m.evidence.observations.length > 0 && (
-                      <div className="rounded-lg border border-border bg-surface p-2.5 text-[11px] text-muted-foreground">
-                        <span className="font-semibold text-[#34D399]">Observed Data: </span>
+                      <div className="rounded-xl border border-border bg-pastel-mint p-3 text-[11px] text-foreground/85">
+                        <span className="font-semibold text-[#1D8E71] dark:text-[#45CDB0]">
+                          Observed Data:{" "}
+                        </span>
                         {m.evidence.observations.join(" | ")}
                       </div>
                     )}
@@ -199,7 +221,7 @@ export default function CopilotPage() {
                           <Link
                             key={idx}
                             href={act.route}
-                            className="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-2.5 py-1 text-[11px] font-medium text-foreground hover:border-primary/40 hover:text-primary-accent"
+                            className="inline-flex items-center gap-1 rounded-xl border border-border bg-surface px-3 py-1.5 text-[11px] font-medium text-foreground shadow-soft hover:border-primary/30 hover:text-primary-accent"
                           >
                             {act.label} <ArrowRight className="h-3 w-3" />
                           </Link>
@@ -210,26 +232,40 @@ export default function CopilotPage() {
                 )}
               </div>
             ))}
+
+            {sending && (
+              <div className="flex items-center gap-2 rounded-2xl border border-border bg-elevated/60 px-4 py-3 text-xs text-muted-foreground">
+                <span className="flex gap-1">
+                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" />
+                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-coral delay-75" />
+                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-mint delay-150" />
+                </span>
+                Querying SQLite growth analytics &amp; cohorts...
+              </div>
+            )}
           </CardContent>
 
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              ask(question);
-            }}
-            className="flex gap-2 border-t border-border p-3"
-          >
-            <Input
-              value={question}
-              onChange={(e) => setQuestion(e.target.value)}
-              placeholder="Ask about channels, funnel drop-off, retention, ICE experiments, or weekly report..."
-              disabled={sending}
-            />
-            <Button type="submit" disabled={sending || !question.trim()}>
-              <Send className="h-4 w-4" />
-              {sending ? "Analyzing..." : "Ask"}
-            </Button>
-          </form>
+          <div className="p-4 pt-2">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                ask(question);
+              }}
+              className="flex gap-2 rounded-2xl border border-border bg-surface p-2 shadow-soft"
+            >
+              <Input
+                value={question}
+                onChange={(e) => setQuestion(e.target.value)}
+                placeholder="Ask about channels, funnel drop-off, retention, ICE experiments, or weekly report..."
+                disabled={sending}
+                className="border-0 bg-transparent focus-visible:ring-0"
+              />
+              <Button type="submit" disabled={sending || !question.trim()}>
+                <Send className="h-4 w-4" />
+                {sending ? "Analyzing..." : "Ask"}
+              </Button>
+            </form>
+          </div>
         </Card>
       </div>
     </div>

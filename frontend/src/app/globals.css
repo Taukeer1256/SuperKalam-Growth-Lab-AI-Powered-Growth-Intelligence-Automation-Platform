@@ -4,74 +4,119 @@
 
 @layer base {
   :root {
-    --bg-app: #F8F9FC;
-    --bg-sidebar: #FFFFFF;
+    /* Light Fintech Design System (Default Theme) */
+    --bg-app: #F4F5F9;
+    --bg-sidebar: #F5F5F9;
     --bg-surface: #FFFFFF;
-    --bg-elevated: #F4F4F5;
-    --border-subtle: #E4E4E7;
-    --accent-primary: #4F46E5;
-    --accent-button: #4F46E5;
-    --text-primary: #18181B;
-    --text-secondary: #52525B;
-    --status-success: #059669;
-    --status-warning: #D97706;
-    --status-error: #DC2626;
-    --scrollbar-thumb: rgba(24, 24, 27, 0.16);
-    --scrollbar-thumb-hover: rgba(24, 24, 27, 0.30);
+    --bg-elevated: #F8F9FC;
+    --border-subtle: #EBEDF3;
 
-    --background: 225 33% 98%;
-    --foreground: 240 10% 10%;
+    --accent-primary: #39358B;
+    --accent-button: #39358B;
+    --accent-hover: #302C78;
+
+    --coral: #FF9276;
+    --mint: #45CDB0;
+    --yellow: #F8CD59;
+    --purple: #8B5CF6;
+    --cyan: #55BBD5;
+
+    --purple-soft: #F0EAFF;
+    --coral-soft: #FFF0EB;
+    --mint-soft: #E3F9F1;
+    --yellow-soft: #FFF6D9;
+    --cyan-soft: #E5F7FC;
+
+    --text-primary: #20233D;
+    --text-secondary: #777A90;
+    --text-muted: #9CA0B2;
+
+    --status-success: #28B88A;
+    --status-warning: #E5A514;
+    --status-error: #E76F70;
+
+    --card-shadow: 0 4px 20px -2px rgba(32, 35, 61, 0.05), 0 1px 3px rgba(32, 35, 61, 0.03);
+    --card-shadow-hover: 0 12px 26px -6px rgba(32, 35, 61, 0.09), 0 2px 6px rgba(32, 35, 61, 0.04);
+
+    --scrollbar-thumb: rgba(32, 35, 61, 0.14);
+    --scrollbar-thumb-hover: rgba(32, 35, 61, 0.28);
+
+    /* shadcn / utility semantic mapping */
+    --background: 228 29% 96%;
+    --foreground: 234 31% 18%;
     --card: 0 0% 100%;
-    --card-foreground: 240 10% 10%;
-    --primary: 243 75% 59%;
+    --card-foreground: 234 31% 18%;
+    --primary: 243 45% 38%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 240 5% 96%;
-    --secondary-foreground: 240 10% 10%;
-    --muted: 240 5% 95%;
-    --muted-foreground: 240 5% 36%;
-    --accent: 240 5% 95%;
-    --accent-foreground: 240 10% 10%;
-    --destructive: 0 72% 51%;
+    --secondary: 228 33% 97%;
+    --secondary-foreground: 234 31% 18%;
+    --muted: 228 33% 97%;
+    --muted-foreground: 232 10% 52%;
+    --accent: 240 20% 97%;
+    --accent-foreground: 234 31% 18%;
+    --destructive: 0 71% 67%;
     --destructive-foreground: 0 0% 100%;
-    --border: 240 6% 90%;
-    --input: 240 6% 90%;
-    --ring: 243 75% 59%;
-    --radius: 0.625rem;
+    --border: 225 22% 94%;
+    --input: 225 22% 94%;
+    --ring: 243 45% 38%;
+    --radius: 0.875rem;
   }
 
   .dark {
-    --bg-app: #09090B;
-    --bg-sidebar: #101012;
-    --bg-surface: #141418;
-    --bg-elevated: #1C1C21;
-    --border-subtle: #27272A;
-    --accent-primary: #818CF8;
-    --accent-button: #6366F1;
-    --text-primary: #FAFAFA;
-    --text-secondary: #A1A1AA;
-    --status-success: #34D399;
-    --status-warning: #FBBF24;
-    --status-error: #F87171;
-    --scrollbar-thumb: rgba(161, 161, 170, 0.22);
-    --scrollbar-thumb-hover: rgba(161, 161, 170, 0.40);
+    /* Adapted Indigo-Navy Dark Theme (Not Naive Inversion) */
+    --bg-app: #0E101D;
+    --bg-sidebar: #141728;
+    --bg-surface: #1A1E33;
+    --bg-elevated: #222742;
+    --border-subtle: #2B3150;
 
-    --background: 240 10% 4%;
-    --foreground: 0 0% 98%;
-    --card: 240 9% 9%;
-    --card-foreground: 0 0% 98%;
-    --primary: 239 84% 67%;
+    --accent-primary: #938DFC;
+    --accent-button: #504ACC;
+    --accent-hover: #635EE0;
+
+    --coral: #FF9276;
+    --mint: #45CDB0;
+    --yellow: #F8CD59;
+    --purple: #A78BFA;
+    --cyan: #55BBD5;
+
+    --purple-soft: rgba(139, 92, 246, 0.18);
+    --coral-soft: rgba(255, 146, 118, 0.18);
+    --mint-soft: rgba(69, 205, 176, 0.18);
+    --yellow-soft: rgba(248, 205, 89, 0.18);
+    --cyan-soft: rgba(85, 187, 213, 0.18);
+
+    --text-primary: #F3F5FC;
+    --text-secondary: #A6ACC4;
+    --text-muted: #767D9B;
+
+    --status-success: #45CDB0;
+    --status-warning: #F8CD59;
+    --status-error: #F08080;
+
+    --card-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.38);
+    --card-shadow-hover: 0 14px 30px -6px rgba(0, 0, 0, 0.5);
+
+    --scrollbar-thumb: rgba(166, 172, 196, 0.22);
+    --scrollbar-thumb-hover: rgba(166, 172, 196, 0.38);
+
+    --background: 231 35% 9%;
+    --foreground: 227 53% 97%;
+    --card: 231 32% 15%;
+    --card-foreground: 227 53% 97%;
+    --primary: 242 56% 54%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 240 8% 12%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 240 8% 13%;
-    --muted-foreground: 240 5% 65%;
-    --accent: 240 8% 14%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 91% 71%;
-    --destructive-foreground: 240 10% 4%;
-    --border: 240 6% 16%;
-    --input: 240 6% 16%;
-    --ring: 234 89% 74%;
+    --secondary: 231 31% 19%;
+    --secondary-foreground: 227 53% 97%;
+    --muted: 231 31% 19%;
+    --muted-foreground: 228 21% 71%;
+    --accent: 231 31% 19%;
+    --accent-foreground: 227 53% 97%;
+    --destructive: 0 79% 72%;
+    --destructive-foreground: 231 35% 9%;
+    --border: 230 30% 24%;
+    --input: 230 30% 24%;
+    --ring: 243 94% 77%;
   }
 }
 
@@ -104,7 +149,7 @@
   body {
     background-color: var(--bg-app);
     color: var(--text-primary);
-    font-family: "Inter", "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: "Plus Jakarta Sans", "DM Sans", "Manrope", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -137,6 +182,6 @@
   }
   body {
     background: #ffffff !important;
-    color: #000000 !important;
+    color: #20233D !important;
   }
 }

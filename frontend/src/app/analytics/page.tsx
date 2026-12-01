@@ -16,7 +16,7 @@ import { IndianRupee, Layers, TrendingUp, Users } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { formatINR } from "@/lib/utils";
 import { CHART_THEME, TOOLTIP_STYLE } from "@/components/charts/AnalyticsCharts";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/primitives";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, PastelIcon } from "@/components/ui/primitives";
 import { DashboardSkeleton, ErrorState, PageHeader } from "@/components/ui/StateBanners";
 
 interface RevenueData {
@@ -77,15 +77,15 @@ export default function GrowthAnalyticsPage() {
         title="Growth analytics & unit economics"
         description="Evaluate monetization efficiency, CAC payback horizon, and channel LTV:CAC sustainability across synthetic cohorts."
         actions={
-          <div className="inline-flex rounded-lg border border-border bg-surface p-0.5">
+          <div className="inline-flex rounded-full border border-border bg-surface p-1 shadow-soft">
             {[7, 30, 90].map((d) => (
               <button
                 key={d}
                 type="button"
                 onClick={() => setPeriodDays(d)}
-                className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+                className={`rounded-full px-3.5 py-1 text-xs font-semibold transition-all ${
                   periodDays === d
-                    ? "bg-primary text-white"
+                    ? "bg-coral text-white shadow-soft"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -105,10 +105,12 @@ export default function GrowthAnalyticsPage() {
             <Card>
               <CardContent className="p-5">
                 <div className="flex items-center justify-between text-xs text-muted-foreground">
-                  <span>Active Synthetic MRR</span>
-                  <IndianRupee className="h-4 w-4 text-primary-accent" />
+                  <span className="font-medium">Active Synthetic MRR</span>
+                  <PastelIcon tone="purple" size="sm">
+                    <IndianRupee className="h-4 w-4" />
+                  </PastelIcon>
                 </div>
-                <div className="mt-2 text-[28px] leading-none font-semibold tabular-nums">
+                <div className="mt-2.5 text-[28px] leading-none font-semibold tabular-nums">
                   {formatINR(data.mrr_inr)}
                 </div>
                 <div className="mt-2 text-xs text-muted-foreground tabular-nums">
@@ -120,10 +122,12 @@ export default function GrowthAnalyticsPage() {
             <Card>
               <CardContent className="p-5">
                 <div className="flex items-center justify-between text-xs text-muted-foreground">
-                  <span>LTV : CAC Ratio</span>
-                  <TrendingUp className="h-4 w-4 text-[#34D399]" />
+                  <span className="font-medium">LTV : CAC Ratio</span>
+                  <PastelIcon tone="mint" size="sm">
+                    <TrendingUp className="h-4 w-4" />
+                  </PastelIcon>
                 </div>
-                <div className="mt-2 text-[28px] leading-none font-semibold tabular-nums">
+                <div className="mt-2.5 text-[28px] leading-none font-semibold tabular-nums">
                   {data.ltv_cac_ratio.toFixed(1)}x
                 </div>
                 <div className="mt-2 text-xs text-muted-foreground tabular-nums">
@@ -135,10 +139,12 @@ export default function GrowthAnalyticsPage() {
             <Card>
               <CardContent className="p-5">
                 <div className="flex items-center justify-between text-xs text-muted-foreground">
-                  <span>Free-to-Paid Conversion</span>
-                  <Users className="h-4 w-4 text-[#FBBF24]" />
+                  <span className="font-medium">Free-to-Paid Conversion</span>
+                  <PastelIcon tone="coral" size="sm">
+                    <Users className="h-4 w-4" />
+                  </PastelIcon>
                 </div>
-                <div className="mt-2 text-[28px] leading-none font-semibold tabular-nums">
+                <div className="mt-2.5 text-[28px] leading-none font-semibold tabular-nums">
                   {data.free_to_paid_pct.toFixed(2)}%
                 </div>
                 <div className="mt-2 text-xs text-muted-foreground tabular-nums">
@@ -150,10 +156,12 @@ export default function GrowthAnalyticsPage() {
             <Card>
               <CardContent className="p-5">
                 <div className="flex items-center justify-between text-xs text-muted-foreground">
-                  <span>CAC Payback &amp; Churn</span>
-                  <Layers className="h-4 w-4 text-primary-accent" />
+                  <span className="font-medium">CAC Payback &amp; Churn</span>
+                  <PastelIcon tone="cyan" size="sm">
+                    <Layers className="h-4 w-4" />
+                  </PastelIcon>
                 </div>
-                <div className="mt-2 text-[28px] leading-none font-semibold tabular-nums">
+                <div className="mt-2.5 text-[28px] leading-none font-semibold tabular-nums">
                   {data.payback_months.toFixed(1)} mo
                 </div>
                 <div className="mt-2 text-xs text-muted-foreground tabular-nums">

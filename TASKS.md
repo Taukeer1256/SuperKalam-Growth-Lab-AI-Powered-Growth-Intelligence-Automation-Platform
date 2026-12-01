@@ -49,3 +49,9 @@
 - [x] Redesign Overview KPI hierarchy (`page.tsx` — Growth Opportunity insight, 4 primary KPIs with real sparklines, multi-scale `AcquisitionTrendChart`, `ChannelBreakdownChart` switcher, expandable 16 KPIs)
 - [x] Redesign A/B Testing Lab (`ConfidenceIntervalChart` with `0.00pp` reference line, compact layout, collapsible advanced stats), Growth Experiments (`SlideOverDrawer` + Table/Kanban), 3-column AI Content Studio, UPSC Assessment, Conversion Funnel (explicit denominator audit), Strategy editorial report, and operational pages
 - [x] Verify `npm run typecheck`, `npm run lint`, `npm run test` (`6/6`), `npm run build` (`20/20` routes), Playwright E2E (`2/2` across `375px`–`1920px` + dark/light themes), capture `screenshots/after/` PNGs, and document in `UI_REDESIGN_REPORT.md`
+
+## Phase 7: GrowthLab Light-Mode Fintech UI Redesign (`light-ui-redesign` branch)
+- [x] Implement Light Fintech palette (`#F4F5F9` / `#FFFFFF` / `#F5F5F9` / `#39358B` / `#FF9276` / `#45CDB0` / `#F8CD59` / `#8B5CF6` / `#55BBD5` + soft pastel tokens), Plus Jakarta Sans local typography (`@fontsource/plus-jakarta-sans`), and adapted indigo-navy dark theme
+- [x] Redesign `AppShell` lavender sidebar with top deep-indigo Monthly Revenue card (`₹4,64,465`), white pill active navigation states, bottom AI Growth Copilot vector promo card, and horizontal quick-nav tabs
+- [x] Redesign Overview dashboard (`Total visitors`, `New signups`, `Activation rate`, `D7 retention` pastel KPI cards, smooth indigo & coral Growth Performance chart with `7D`/`30D`/`90D`/`All` coral pills, 3-column lower bento with `ActivationRadialProgress`)
+- [x] Apply soft light-fintech surfaces & pastel icons across all 16 routes and verify `tsc --noEmit`, `next lint`, `vitest` (`6/6`), `next build` (`20/20`), and Playwright E2E (`2/2` across `375px`–`1920px`, zero console errors, `screenshots/after/` refreshed)

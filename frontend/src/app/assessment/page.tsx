@@ -16,6 +16,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { useAppContext } from "@/components/providers";
+import { EducationIllustration } from "@/components/brand/GrowthLabLogo";
 import { apiFetch } from "@/lib/api";
 import { downloadTextFile } from "@/lib/utils";
 import {
@@ -228,22 +229,25 @@ export default function AssessmentPage() {
     <div className="mx-auto max-w-4xl space-y-6">
       {/* Standalone Acquisition Prototype Landing */}
       {stage === "landing" && (
-        <Card className="overflow-hidden border-primary/25 bg-gradient-to-b from-primary/10 via-surface to-surface">
+        <Card className="overflow-hidden border-border bg-gradient-to-br from-pastel-purple via-surface to-pastel-coral">
           <CardContent className="p-6 sm:p-10 space-y-6">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="default">Free Diagnostic Lead Magnet</Badge>
-              <Badge variant="success">Zero Email or Login Required</Badge>
-            </div>
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div className="space-y-4 max-w-2xl">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge variant="default">Free Diagnostic Lead Magnet</Badge>
+                  <Badge variant="success">Zero Email or Login Required</Badge>
+                </div>
 
-            <div className="space-y-3">
-              <h2 className="text-[28px] leading-[1.15] font-semibold tracking-tight text-foreground sm:text-[34px]">
-                Benchmark Your UPSC Prelims Readiness in 5 Minutes
-              </h2>
-              <p className="text-sm sm:text-base leading-relaxed text-muted-foreground max-w-2xl">
-                Stop guessing which GS subjects need revision. Take a balanced 14-question diagnostic,
-                review clear concept explanations, and convert blind spots into an editable 7-day
-                study schedule.
-              </p>
+                <h2 className="text-[28px] leading-[1.15] font-semibold tracking-tight text-primary dark:text-foreground sm:text-[34px]">
+                  Benchmark Your UPSC Prelims Readiness in 5 Minutes
+                </h2>
+                <p className="text-sm sm:text-base leading-relaxed text-muted-foreground">
+                  Stop guessing which GS subjects need revision. Take a balanced 14-question diagnostic,
+                  review clear concept explanations, and convert blind spots into an editable 7-day
+                  study schedule.
+                </p>
+              </div>
+              <EducationIllustration className="h-20 w-20 shrink-0 shadow-soft rounded-2xl" />
             </div>
 
             {/* Topic Coverage Chips */}
@@ -251,9 +255,14 @@ export default function AssessmentPage() {
               <div className="text-xs font-medium text-muted-foreground">
                 Balanced coverage across 7 core UPSC syllabus subjects:
               </div>
-              <div className="flex flex-wrap gap-1.5">
-                {TOPICS_COVERED.map((t) => (
-                  <Badge key={t} variant="secondary">
+              <div className="flex flex-wrap gap-2">
+                {TOPICS_COVERED.map((t, i) => (
+                  <Badge
+                    key={t}
+                    variant={
+                      i % 3 === 0 ? "default" : i % 3 === 1 ? "coral" : "success"
+                    }
+                  >
                     {t}
                   </Badge>
                 ))}
@@ -261,19 +270,19 @@ export default function AssessmentPage() {
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div className="rounded-xl border border-border bg-surface/80 p-4 text-xs space-y-1">
+              <div className="rounded-2xl border border-border bg-surface p-4 text-xs shadow-soft space-y-1">
                 <div className="font-semibold text-foreground">14 Balanced Questions</div>
                 <p className="text-muted-foreground leading-relaxed">
                   2 items randomly sampled per subject from a 35-question verified sample bank.
                 </p>
               </div>
-              <div className="rounded-xl border border-border bg-surface/80 p-4 text-xs space-y-1">
+              <div className="rounded-2xl border border-border bg-surface p-4 text-xs shadow-soft space-y-1">
                 <div className="font-semibold text-foreground">Instant Topic Score</div>
                 <p className="text-muted-foreground leading-relaxed">
                   See strong subjects vs. priority focus areas immediately with full answer keys.
                 </p>
               </div>
-              <div className="rounded-xl border border-border bg-surface/80 p-4 text-xs space-y-1">
+              <div className="rounded-2xl border border-border bg-surface p-4 text-xs shadow-soft space-y-1">
                 <div className="font-semibold text-foreground">7-Day Plan Handoff</div>
                 <p className="text-muted-foreground leading-relaxed">
                   Carry weak topics straight into the adaptive Study Plan Generator in one click.
@@ -282,7 +291,7 @@ export default function AssessmentPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-4 pt-1">
-              <Button size="lg" onClick={startQuiz} disabled={loading}>
+              <Button size="lg" variant="coral" onClick={startQuiz} disabled={loading}>
                 <Play className="h-4 w-4" />
                 {loading ? "Preparing Assessment..." : "Start Free Readiness Assessment"}
               </Button>
@@ -291,8 +300,8 @@ export default function AssessmentPage() {
               </span>
             </div>
 
-            <div className="flex items-start gap-2.5 rounded-lg border border-border bg-elevated/50 p-3 text-[11px] text-muted-foreground">
-              <ShieldAlert className="h-4 w-4 shrink-0 text-[#FBBF24] mt-0.5" />
+            <div className="flex items-start gap-2.5 rounded-xl border border-yellow/40 bg-pastel-yellow p-3.5 text-[11px] text-foreground/85">
+              <ShieldAlert className="h-4 w-4 shrink-0 text-[#B8840E] mt-0.5" />
               <span>
                 <strong className="text-foreground">Calculation &amp; Scope Disclaimer:</strong>{" "}
                 Subject accuracy equals <code>correct / questions_in_topic</code> (no negative
@@ -323,9 +332,9 @@ export default function AssessmentPage() {
                 Answered: {Object.keys(answers).length} / {sessionData.total_questions}
               </span>
             </div>
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-elevated">
+            <div className="h-2 w-full overflow-hidden rounded-full bg-pastel-coral">
               <div
-                className="h-full bg-primary transition-all duration-150"
+                className="h-full rounded-full bg-coral transition-all duration-200"
                 style={{
                   width: `${((currentIdx + 1) / sessionData.total_questions) * 100}%`,
                 }}
@@ -388,7 +397,7 @@ export default function AssessmentPage() {
                       idx === currentIdx
                         ? "border-primary bg-primary text-white"
                         : answers[q.id] !== undefined
-                        ? "border-emerald-500/40 bg-emerald-500/15 text-[#34D399]"
+                        ? "border-mint/50 bg-pastel-mint text-[#1D8E71]"
                         : "border-border text-muted-foreground hover:bg-elevated"
                     }`}
                   >
@@ -402,7 +411,7 @@ export default function AssessmentPage() {
                   Next <ArrowRight className="h-4 w-4" />
                 </Button>
               ) : (
-                <Button onClick={submitQuiz} disabled={loading}>
+                <Button variant="coral" onClick={submitQuiz} disabled={loading}>
                   <CheckCircle2 className="h-4 w-4" />
                   {loading ? "Scoring..." : "Submit Assessment"}
                 </Button>
@@ -415,7 +424,7 @@ export default function AssessmentPage() {
       {/* Results & Study Plan Handoff */}
       {stage === "results" && result && (
         <div className="space-y-5">
-          <Card className="border-emerald-500/30">
+          <Card className="border-mint/35">
             <CardContent className="p-6 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
@@ -438,7 +447,7 @@ export default function AssessmentPage() {
                     onClick={() =>
                       logDemoEvent("study_plan_requested", { score: result.score_percentage })
                     }
-                    className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-medium text-white hover:brightness-110"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-coral px-3.5 text-xs font-semibold text-white shadow-soft hover:brightness-95"
                   >
                     <Sparkles className="h-3.5 w-3.5" /> Generate 7-Day Study Plan
                   </Link>
@@ -447,7 +456,7 @@ export default function AssessmentPage() {
                     target="_blank"
                     rel="noreferrer"
                     onClick={() => logDemoEvent("cta_clicked", { destination: "superkalam" })}
-                    className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-surface px-3 text-xs font-medium hover:bg-elevated"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-border bg-surface px-3.5 text-xs font-medium hover:bg-elevated"
                   >
                     Explore SuperKalam <ExternalLink className="h-3.5 w-3.5" />
                   </a>
@@ -455,29 +464,29 @@ export default function AssessmentPage() {
               </div>
 
               <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-                <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/8 p-3.5 text-xs">
-                  <div className="font-semibold text-[#34D399] flex items-center gap-1.5">
+                <div className="rounded-2xl border border-border bg-pastel-mint p-4 text-xs">
+                  <div className="font-semibold text-[#1D8E71] dark:text-[#45CDB0] flex items-center gap-1.5">
                     <Award className="h-4 w-4" /> Strengths
                   </div>
-                  <ul className="mt-2 space-y-1 text-muted-foreground">
+                  <ul className="mt-2 space-y-1 text-foreground/85">
                     {result.strengths.map((s, i) => (
                       <li key={i}>• {s}</li>
                     ))}
                   </ul>
                 </div>
-                <div className="rounded-xl border border-amber-500/25 bg-amber-500/8 p-3.5 text-xs">
-                  <div className="font-semibold text-[#FBBF24] flex items-center gap-1.5">
+                <div className="rounded-2xl border border-border bg-pastel-yellow p-4 text-xs">
+                  <div className="font-semibold text-[#9B6E09] dark:text-[#F8CD59] flex items-center gap-1.5">
                     <GraduationCap className="h-4 w-4" /> Improvement Areas
                   </div>
-                  <ul className="mt-2 space-y-1 text-muted-foreground">
+                  <ul className="mt-2 space-y-1 text-foreground/85">
                     {result.improvement_areas.map((s, i) => (
                       <li key={i}>• {s}</li>
                     ))}
                   </ul>
                 </div>
-                <div className="rounded-xl border border-border bg-elevated/40 p-3.5 text-xs">
-                  <div className="font-semibold text-foreground">Recommended Study Focus</div>
-                  <ul className="mt-2 space-y-1 text-muted-foreground">
+                <div className="rounded-2xl border border-border bg-pastel-purple p-4 text-xs">
+                  <div className="font-semibold text-primary-accent">Recommended Study Focus</div>
+                  <ul className="mt-2 space-y-1 text-foreground/85">
                     {result.recommendations.map((s, i) => (
                       <li key={i}>• {s}</li>
                     ))}
@@ -588,7 +597,7 @@ export default function AssessmentPage() {
                 <div className="mt-1 text-xl font-semibold tabular-nums">
                   {funnel.counts.assessment_started}
                 </div>
-                <div className="text-[11px] text-[#34D399] tabular-nums">
+                <div className="text-[11px] text-success font-medium tabular-nums">
                   {funnel.start_rate_pct}% start rate
                 </div>
               </div>
@@ -597,7 +606,7 @@ export default function AssessmentPage() {
                 <div className="mt-1 text-xl font-semibold tabular-nums">
                   {funnel.counts.assessment_completed}
                 </div>
-                <div className="text-[11px] text-[#34D399] tabular-nums">
+                <div className="text-[11px] text-success font-medium tabular-nums">
                   {funnel.completion_rate_pct}% completion
                 </div>
               </div>

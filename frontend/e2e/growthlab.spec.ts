@@ -22,11 +22,12 @@ test.describe("GrowthLab Redesigned UI End-to-End Verification", () => {
       pageErrors.push(String(err));
     });
 
-    // 1. Overview (Dark + Light + Scale Switchers + Expandable Secondary KPIs)
+    // 1. Overview (Light Fintech Default + Adapted Dark + Scale Switchers + Expandable Secondary KPIs)
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: "Growth overview" })).toBeVisible();
-    await expect(page.getByText("Growth Opportunity")).toBeVisible({ timeout: 15000 });
-    await expect(page.getByText("Total Visitors").first()).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole("heading", { name: "Growth overview", level: 2 })).toBeVisible();
+    await expect(page.getByText("Growth performance")).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText("Total visitors").first()).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText("D7 retention").first()).toBeVisible();
     await expect(
       page.getByText(isMobile ? "DEMO MODE" : "DEMO MODE · SYNTHETIC DATA", { exact: true })
     ).toBeVisible();
@@ -54,7 +55,12 @@ test.describe("GrowthLab Redesigned UI End-to-End Verification", () => {
       return;
     }
 
-    // Desktop Overview screenshot (above the fold + full page)
+    // Verify sidebar fintech summary card & Copilot promo card
+    await expect(page.getByText("Monthly revenue").first()).toBeVisible();
+    await expect(page.getByText(/₹4,64,465/).first()).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText("Meet your AI Growth Copilot")).toBeVisible();
+
+    // Desktop Overview screenshot in Default Light Fintech theme
     await page.screenshot({
       path: path.join(AFTER_SCREENSHOTS_DIR, "01-overview-desktop.png"),
       fullPage: true,
@@ -77,18 +83,18 @@ test.describe("GrowthLab Redesigned UI End-to-End Verification", () => {
     await expect(page.getByRole("dialog", { name: "Command palette" })).toBeHidden();
 
     // Test Guided Founder Demo drawer
-    await page.getByRole("button", { name: /Founder Demo/i }).click();
+    await page.getByRole("button", { name: /Demo/i }).first().click();
     await expect(page.getByText("GrowthLab — Guided Founder Demo")).toBeVisible();
     await page.getByRole("button", { name: "Close drawer" }).click();
 
-    // Light Theme toggle screenshot & restore Dark mode
-    await page.getByLabel("Switch to light mode").click();
+    // Adapted Dark Theme toggle screenshot & restore Light Default mode
+    await page.getByLabel("Switch to dark mode").click();
     await page.waitForTimeout(150);
     await page.screenshot({
-      path: path.join(AFTER_SCREENSHOTS_DIR, "01b-overview-light.png"),
+      path: path.join(AFTER_SCREENSHOTS_DIR, "01b-overview-dark.png"),
       fullPage: false,
     });
-    await page.getByLabel("Switch to dark mode").click();
+    await page.getByLabel("Switch to light mode").click();
 
     // Multi-viewport responsive check across 375, 390, 768, 1024, 1440, 1920px on Overview
     for (const width of [375, 390, 768, 1024, 1440, 1920]) {
@@ -100,21 +106,25 @@ test.describe("GrowthLab Redesigned UI End-to-End Verification", () => {
     }
     await page.setViewportSize({ width: 1440, height: 900 });
 
-    // Switch Overview window filter 7d -> 30d
-    await page.getByRole("button", { name: "7d", exact: true }).first().click();
-    await expect(page.getByText("Total Visitors").first()).toBeVisible({ timeout: 10000 });
-    await page.getByRole("button", { name: "30d", exact: true }).first().click();
+    // Switch Overview coral pill timeframe filter 7D -> All -> 30D
+    const tfGroup = page.getByRole("group", { name: "Growth performance timeframe" });
+    await tfGroup.getByRole("button", { name: "7D", exact: true }).click();
+    await expect(page.getByText("Total visitors").first()).toBeVisible({ timeout: 10000 });
+    await tfGroup.getByRole("button", { name: "All", exact: true }).click();
+    await expect(page.getByText("Total visitors").first()).toBeVisible({ timeout: 10000 });
+    await tfGroup.getByRole("button", { name: "30D", exact: true }).click();
+    await expect(page.getByText("Total visitors").first()).toBeVisible({ timeout: 10000 });
 
     // 2. Growth Analytics & Unit Economics
     await page.goto("/analytics");
     await expect(
-      page.getByRole("heading", { name: "Growth analytics & unit economics" })
+      page.getByRole("heading", { name: "Growth analytics & unit economics", level: 2 })
     ).toBeVisible();
     await expect(page.getByText("Active Synthetic MRR")).toBeVisible({ timeout: 10000 });
 
     // 3. Acquisition & UTM Lab
     await page.goto("/acquisition");
-    await expect(page.getByRole("heading", { name: "Acquisition & UTM lab" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Acquisition & UTM lab", level: 2 })).toBeVisible();
     await expect(page.getByText("Organic Search").first()).toBeVisible({ timeout: 10000 });
     await expect(page.getByText("Generated Campaign URL")).toBeVisible();
 
@@ -130,7 +140,7 @@ test.describe("GrowthLab Redesigned UI End-to-End Verification", () => {
     // 5. Conversion Funnel & Denominator Transparency + Simulator
     await page.goto("/funnel");
     await expect(
-      page.getByRole("heading", { name: "Conversion funnel & simulator" })
+      page.getByRole("heading", { name: "Conversion funnel & simulator", level: 2 })
     ).toBeVisible();
     await expect(page.getByText("Funnel Denominator Transparency Check")).toBeVisible({
       timeout: 10000,

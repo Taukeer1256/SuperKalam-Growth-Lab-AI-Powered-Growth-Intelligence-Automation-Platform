@@ -134,10 +134,10 @@ export default function CompetitorsPage() {
         description="Structured comparison across SuperKalam, Unacademy, Physics Wallah, Testbook, StudyIQ, and Vision IAS."
       />
 
-      <div className="flex items-center gap-2.5 rounded-lg border border-border bg-surface px-3.5 py-2 text-xs text-muted-foreground">
-        <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-400" />
+      <div className="flex items-center gap-2.5 rounded-2xl border border-border bg-pastel-mint px-4 py-2.5 text-xs text-foreground/85">
+        <ShieldCheck className="h-4 w-4 shrink-0 text-success" />
         <span>
-          <strong className="font-medium text-foreground">Evidence-First Research Policy:</strong> No fabricated student counts, revenues, or unverified pricing. Unconfirmed cells use editable templates with explicit source URLs and limitations.
+          <strong className="font-semibold text-foreground">Evidence-First Research Policy:</strong> No fabricated student counts, revenues, or unverified pricing. Unconfirmed cells use editable templates with explicit source URLs and limitations.
         </span>
       </div>
 
@@ -273,7 +273,7 @@ export default function CompetitorsPage() {
                           </div>
                         </div>
                         <p className="text-muted-foreground">{src.observation}</p>
-                        <div className="text-[11px] text-amber-400">
+                        <div className="text-[11px] font-medium text-[#9B6E09] dark:text-[#F8CD59]">
                           Limitation: {src.confidence_or_limitation}
                         </div>
                         {src.source_url && (

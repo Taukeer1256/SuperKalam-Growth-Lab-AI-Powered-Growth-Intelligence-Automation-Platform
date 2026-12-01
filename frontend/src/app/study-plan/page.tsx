@@ -285,7 +285,7 @@ function StudyPlanContent() {
                       onClick={() => toggleItem(weakTopics, setWeakTopics, s)}
                       className={`rounded-full border px-2.5 py-1 text-[11px] transition-colors ${
                         weakTopics.includes(s)
-                          ? "border-amber-500 bg-amber-500/15 font-medium text-amber-500"
+                          ? "border-coral bg-pastel-coral font-medium text-[#C95238] dark:text-[#FF9276]"
                           : "text-muted-foreground hover:bg-muted"
                       }`}
                     >

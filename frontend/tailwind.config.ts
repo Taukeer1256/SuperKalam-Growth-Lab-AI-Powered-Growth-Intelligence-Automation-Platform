@@ -10,6 +10,16 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: [
+          '"Plus Jakarta Sans"',
+          '"DM Sans"',
+          '"Manrope"',
+          '"Inter"',
+          "system-ui",
+          "sans-serif",
+        ],
+      },
       colors: {
         border: "var(--border-subtle)",
         input: "var(--border-subtle)",
@@ -19,8 +29,21 @@ const config: Config = {
         sidebar: "var(--bg-sidebar)",
         surface: "var(--bg-surface)",
         elevated: "var(--bg-elevated)",
+        coral: "var(--coral)",
+        mint: "var(--mint)",
+        yellow: "var(--yellow)",
+        purple: "var(--purple)",
+        cyan: "var(--cyan)",
+        pastel: {
+          purple: "var(--purple-soft)",
+          coral: "var(--coral-soft)",
+          mint: "var(--mint-soft)",
+          yellow: "var(--yellow-soft)",
+          cyan: "var(--cyan-soft)",
+        },
         primary: {
           DEFAULT: "var(--accent-button)",
+          hover: "var(--accent-hover)",
           foreground: "#FFFFFF",
           accent: "var(--accent-primary)",
         },
@@ -36,6 +59,7 @@ const config: Config = {
           DEFAULT: "var(--bg-elevated)",
           foreground: "var(--text-secondary)",
         },
+        "text-muted": "var(--text-muted)",
         accent: {
           DEFAULT: "var(--bg-elevated)",
           foreground: "var(--text-primary)",
@@ -47,10 +71,15 @@ const config: Config = {
         success: "var(--status-success)",
         warning: "var(--status-warning)",
       },
+      boxShadow: {
+        soft: "var(--card-shadow)",
+        "soft-hover": "var(--card-shadow-hover)",
+      },
       borderRadius: {
+        xl: "1rem",
         lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
+        md: "0.75rem",
+        sm: "0.5rem",
       },
     },
   },

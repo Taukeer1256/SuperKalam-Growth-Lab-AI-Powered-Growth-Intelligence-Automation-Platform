@@ -10,9 +10,10 @@ import { ConfidenceIntervalChart } from "@/components/charts/AnalyticsCharts";
 import { MarkdownViewer } from "@/components/ui/MarkdownViewer";
 import { formatINR, formatPct } from "@/lib/utils";
 
-describe("Frontend Core UI & Redesign Components", () => {
+describe("Frontend Core UI & Light Fintech Redesign Components", () => {
   beforeEach(() => {
-    document.documentElement.classList.add("dark");
+    document.documentElement.classList.remove("dark");
+    window.localStorage.removeItem("growthlab-theme");
     global.fetch = vi.fn().mockResolvedValue({
       ok: true,
       status: 200,
@@ -56,6 +57,8 @@ describe("Frontend Core UI & Redesign Components", () => {
     );
 
     expect(screen.getAllByText("GrowthLab").length).toBeGreaterThan(0);
+    expect(screen.getByText("Monthly revenue")).toBeInTheDocument();
+    expect(screen.getByText("Meet your AI Growth Copilot")).toBeInTheDocument();
     expect(screen.getByText("DEMO MODE · SYNTHETIC DATA")).toBeInTheDocument();
     expect(screen.getByText("Dashboard Child")).toBeInTheDocument();
     expect(screen.getAllByText("WORKSPACE").length).toBeGreaterThan(0);
@@ -65,10 +68,11 @@ describe("Frontend Core UI & Redesign Components", () => {
     fireEvent.keyDown(window, { key: "k", ctrlKey: true });
     expect(screen.getByRole("dialog", { name: "Command palette" })).toBeInTheDocument();
 
-    // Theme toggle switches dark <-> light
-    const themeBtn = screen.getByLabelText(/Switch to light mode/i);
-    fireEvent.click(themeBtn);
+    // Light is default; clicking toggles adapted dark mode
     expect(document.documentElement.classList.contains("dark")).toBe(false);
+    const themeBtn = screen.getByLabelText(/Switch to dark mode/i);
+    fireEvent.click(themeBtn);
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
   });
 
   it("filters CommandPalette entries and renders GuidedDemoDrawer tour steps", () => {
