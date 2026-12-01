@@ -21,7 +21,7 @@ import {
   Lightbulb,
   Sparkles,
 } from "lucide-react";
-import { API_BASE_URL, OverviewData, apiFetch } from "@/lib/api";
+import { OverviewData, apiFetch, useApiBaseUrl } from "@/lib/api";
 import { formatINR, formatNumber } from "@/lib/utils";
 import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/primitives";
 import { DashboardSkeleton, ErrorState, SyntheticDataBanner } from "@/components/ui/StateBanners";
@@ -52,6 +52,7 @@ function formatKpiValue(value: number, unit: string): string {
 }
 
 export default function OverviewPage() {
+  const apiBaseUrl = useApiBaseUrl();
   const [periodDays, setPeriodDays] = useState<number>(30);
   const [data, setData] = useState<OverviewData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -100,7 +101,7 @@ export default function OverviewPage() {
             </Button>
           ))}
           <a
-            href={`${API_BASE_URL}/api/analytics/overview/export?period_days=${periodDays}`}
+            href={`${apiBaseUrl}/api/analytics/overview/export?period_days=${periodDays}`}
             className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-card px-3 text-xs font-medium hover:bg-accent"
           >
             <Download className="h-3.5 w-3.5" /> Export CSV

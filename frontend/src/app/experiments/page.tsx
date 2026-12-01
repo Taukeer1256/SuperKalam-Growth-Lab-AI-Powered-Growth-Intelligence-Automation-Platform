@@ -16,7 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { useAppContext } from "@/components/providers";
-import { API_BASE_URL, ExperimentItem, apiFetch } from "@/lib/api";
+import { ExperimentItem, apiFetch, useApiBaseUrl } from "@/lib/api";
 import { formatINR } from "@/lib/utils";
 import {
   Badge,
@@ -62,6 +62,7 @@ const KANBAN_STATUSES: Array<ExperimentItem["status"]> = [
 ];
 
 export default function ExperimentsPage() {
+  const apiBaseUrl = useApiBaseUrl();
   const { toast } = useAppContext();
   const [items, setItems] = useState<ExperimentItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -204,7 +205,7 @@ export default function ExperimentsPage() {
             <Kanban className="h-3.5 w-3.5" /> Kanban
           </Button>
           <a
-            href={`${API_BASE_URL}/api/experiments/export/csv`}
+            href={`${apiBaseUrl}/api/experiments/export/csv`}
             className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-card px-3 text-xs font-medium hover:bg-accent"
           >
             <Download className="h-3.5 w-3.5" /> Export CSV

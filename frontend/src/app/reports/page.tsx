@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Download, FileText, Printer, Sparkles } from "lucide-react";
 import { useAppContext } from "@/components/providers";
-import { API_BASE_URL, apiFetch } from "@/lib/api";
+import { apiFetch, useApiBaseUrl } from "@/lib/api";
 import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Select } from "@/components/ui/primitives";
 import { MarkdownViewer } from "@/components/ui/MarkdownViewer";
 import { EmptyState, SyntheticDataBanner } from "@/components/ui/StateBanners";
@@ -22,6 +22,7 @@ interface ReportItem {
 }
 
 export default function ReportsPage() {
+  const apiBaseUrl = useApiBaseUrl();
   const { toast } = useAppContext();
   const [reportType, setReportType] = useState<"daily" | "weekly" | "monthly">("weekly");
   const [reports, setReports] = useState<ReportItem[]>([]);
@@ -139,13 +140,13 @@ export default function ReportsPage() {
                   </CardTitle>
                   <div className="flex flex-wrap gap-1.5 no-print">
                     <a
-                      href={`${API_BASE_URL}/api/reports/${selected.id}/export?format=markdown`}
+                      href={`${apiBaseUrl}/api/reports/${selected.id}/export?format=markdown`}
                       className="inline-flex h-8 items-center gap-1.5 rounded-md border px-3 text-xs font-medium hover:bg-accent"
                     >
                       <Download className="h-3.5 w-3.5" /> .MD
                     </a>
                     <a
-                      href={`${API_BASE_URL}/api/reports/${selected.id}/export?format=csv`}
+                      href={`${apiBaseUrl}/api/reports/${selected.id}/export?format=csv`}
                       className="inline-flex h-8 items-center gap-1.5 rounded-md border px-3 text-xs font-medium hover:bg-accent"
                     >
                       <Download className="h-3.5 w-3.5" /> .CSV

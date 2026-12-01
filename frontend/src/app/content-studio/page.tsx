@@ -16,7 +16,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { useAppContext } from "@/components/providers";
-import { API_BASE_URL, ContentDraft, apiFetch } from "@/lib/api";
+import { ContentDraft, apiFetch, useApiBaseUrl } from "@/lib/api";
 import { downloadTextFile } from "@/lib/utils";
 import {
   Badge,
@@ -47,6 +47,7 @@ const CONTENT_FORMATS = [
 ];
 
 export default function ContentStudioPage() {
+  const apiBaseUrl = useApiBaseUrl();
   const { toast } = useAppContext();
   const [topic, setTopic] = useState("Article 123 Presidential Ordinance Power");
   const [targetAudience, setTargetAudience] = useState("UPSC CSE Prelims & Mains Aspirants");
@@ -187,7 +188,7 @@ export default function ContentStudioPage() {
         </div>
         <div className="flex items-center gap-2">
           <a
-            href={`${API_BASE_URL}/api/content/export/csv`}
+            href={`${apiBaseUrl}/api/content/export/csv`}
             className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-card px-3 text-xs font-medium hover:bg-accent"
           >
             <Download className="h-3.5 w-3.5" /> Export All CSV

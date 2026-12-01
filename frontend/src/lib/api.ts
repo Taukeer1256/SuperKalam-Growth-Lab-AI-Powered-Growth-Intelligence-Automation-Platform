@@ -1,5 +1,28 @@
-export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || "http://localhost:8000";
+import { useEffect, useState } from "react";
+
+const ENV_API_URL = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "");
+const PUBLIC_DEMO_API_URL = "https://superkalam-growth-lab-api.onrender.com";
+
+export const API_BASE_URL = ENV_API_URL || "http://localhost:8000";
+
+export function getApiBaseUrl(): string {
+  if (ENV_API_URL) return ENV_API_URL;
+  if (typeof window !== "undefined") {
+    const host = window.location.hostname;
+    if (host !== "localhost" && host !== "127.0.0.1") {
+      return PUBLIC_DEMO_API_URL;
+    }
+  }
+  return "http://localhost:8000";
+}
+
+export function useApiBaseUrl(): string {
+  const [baseUrl, setBaseUrl] = useState(API_BASE_URL);
+  useEffect(() => {
+    setBaseUrl(getApiBaseUrl());
+  }, []);
+  return baseUrl;
+}
 
 export class ApiError extends Error {
   status: number;
@@ -10,15 +33,33 @@ export class ApiError extends Error {
 }
 
 export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
-  const url = `${API_BASE_URL}${path}`;
-  const res = await fetch(url, {
-    ...init,
-    headers: {
-      "Content-Type": "application/json",
-      ...(init?.headers || {}),
-    },
-    cache: "no-store",
-  });
+  const url = `${getApiBaseUrl()}${path}`;
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      ...init,
+      headers: {
+        "Content-Type": "application/json",
+        ...(init?.headers || {}),
+      },
+      cache: "no-store",
+    });
+  } catch (err) {
+    // Retry once after brief pause if free-tier backend is waking from sleep
+    await new Promise((resolve) => setTimeout(resolve, 2500));
+    try {
+      res = await fetch(url, {
+        ...init,
+        headers: {
+          "Content-Type": "application/json",
+          ...(init?.headers || {}),
+        },
+        cache: "no-store",
+      });
+    } catch {
+      throw err;
+    }
+  }
 
   if (!res.ok) {
     let detail = `Request failed (${res.status})`;
