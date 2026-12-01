@@ -23,16 +23,23 @@ class SecurityAndRateLimitMiddleware(BaseHTTPMiddleware):
         content_length = request.headers.get("content-length")
         if content_length:
             try:
-                if int(content_length) > self.settings.MAX_REQUEST_BODY_BYTES:
+                max_bytes = (
+                    self.settings.SARVAM_UPLOAD_MAX_BYTES
+                    if request.url.path.startswith("/api/voice/")
+                    else self.settings.MAX_REQUEST_BODY_BYTES
+                )
+                if int(content_length) > max_bytes:
                     return JSONResponse(
                         status_code=413,
-                        content={"detail": "Request payload exceeds maximum allowed size (1 MB)."},
+                        content={
+                            "detail": f"Request payload exceeds maximum allowed size ({max_bytes // (1024 * 1024)} MB)."
+                        },
                     )
             except ValueError:
                 return JSONResponse(status_code=400, content={"detail": "Invalid Content-Length header."})
 
         if self.settings.READ_ONLY_MODE and request.method in ("POST", "PUT", "PATCH", "DELETE"):
-            # Allow interactive demo tools/simulators/assessment/copilot; block admin/catalog/settings mutations
+            # Allow interactive demo tools/simulators/assessment/copilot/voice; block admin/catalog/settings mutations
             allowed_demo_paths = {
                 "/api/analytics/simulate",
                 "/api/ab-test/calculate",
@@ -42,8 +49,18 @@ class SecurityAndRateLimitMiddleware(BaseHTTPMiddleware):
                 "/api/copilot/chat",
                 "/api/study-plan/generate",
                 "/api/content/generate",
+                "/api/voice/transcribe",
+                "/api/voice/synthesize",
+                "/api/voice/translate",
+                "/api/voice/conversation",
+                "/api/voice/feedback",
+                "/api/voice/campaigns",
             }
-            if request.url.path not in allowed_demo_paths:
+            is_voice_delete = request.method == "DELETE" and (
+                request.url.path.startswith("/api/voice/feedback/")
+                or request.url.path.startswith("/api/voice/campaigns/")
+            )
+            if request.url.path not in allowed_demo_paths and not is_voice_delete:
                 return JSONResponse(
                     status_code=403,
                     content={

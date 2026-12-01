@@ -8,6 +8,9 @@ import { CommandPalette } from "@/components/ui/CommandPalette";
 import { GuidedDemoDrawer } from "@/components/ui/GuidedDemoDrawer";
 import { ConfidenceIntervalChart } from "@/components/charts/AnalyticsCharts";
 import { MarkdownViewer } from "@/components/ui/MarkdownViewer";
+import { LanguageSelector } from "@/components/voice/LanguageSelector";
+import { VoiceAudioPlayer } from "@/components/voice/VoiceAudioPlayer";
+import { VoiceRecorder } from "@/components/voice/VoiceRecorder";
 import { formatINR, formatPct } from "@/lib/utils";
 
 describe("Frontend Core UI & Light Fintech Redesign Components", () => {
@@ -25,9 +28,15 @@ describe("Frontend Core UI & Light Fintech Redesign Components", () => {
     }) as unknown as typeof fetch;
   });
 
-  it("exposes all 16 required sidebar navigation routes across 4 semantic groups", () => {
-    expect(NAV_GROUPS).toEqual(["WORKSPACE", "GROWTH TOOLS", "INTELLIGENCE", "OPERATIONS"]);
-    expect(NAV_ITEMS).toHaveLength(16);
+  it("exposes all 22 required sidebar navigation routes across 5 semantic groups", () => {
+    expect(NAV_GROUPS).toEqual([
+      "WORKSPACE",
+      "GROWTH TOOLS",
+      "VOICE INTELLIGENCE",
+      "INTELLIGENCE",
+      "OPERATIONS",
+    ]);
+    expect(NAV_ITEMS).toHaveLength(22);
     const labels = NAV_ITEMS.map((i) => i.label);
     expect(labels).toContain("Overview");
     expect(labels).toContain("Growth Analytics");
@@ -39,6 +48,12 @@ describe("Frontend Core UI & Light Fintech Redesign Components", () => {
     expect(labels).toContain("Study Plan Generator");
     expect(labels).toContain("Growth Experiments");
     expect(labels).toContain("A/B Testing Lab");
+    expect(labels).toContain("Voice AI Studio");
+    expect(labels).toContain("AI Voice Mentor");
+    expect(labels).toContain("Voice Translator");
+    expect(labels).toContain("Voice Feedback");
+    expect(labels).toContain("Regional Campaigns");
+    expect(labels).toContain("Voice Analytics");
     expect(labels).toContain("Growth Copilot");
     expect(labels).toContain("Competitor Intelligence");
     expect(labels).toContain("Growth Strategy");
@@ -135,5 +150,38 @@ describe("Frontend Core UI & Light Fintech Redesign Components", () => {
   it("formats INR and percentages deterministically", () => {
     expect(formatINR(12500)).toContain("12,500");
     expect(formatPct(6.5432, 2)).toBe("6.54%");
+  });
+
+  it("disables unsupported TTS languages in LanguageSelector and renders safe VoiceRecorder & VoiceAudioPlayer fallbacks", () => {
+    const onLangChange = vi.fn();
+    render(
+      <div>
+        <LanguageSelector
+          id="test-tts-lang"
+          label="TTS Language"
+          value="hi-IN"
+          onChange={onLangChange}
+          disableUnsupportedTts
+          showQuickPills
+        />
+        <VoiceRecorder
+          languageCode="hi-IN"
+          onTranscribed={vi.fn()}
+          sarvamAvailable={true}
+        />
+        <VoiceAudioPlayer
+          audioBase64={null}
+          fallbackText="Namaste"
+          languageCode="hi-IN"
+          providerMode="browser_fallback"
+        />
+      </div>
+    );
+
+    const select = screen.getByLabelText("TTS Language") as HTMLSelectElement;
+    const maithiliOption = Array.from(select.options).find((o) => o.value === "mai-IN");
+    expect(maithiliOption?.disabled).toBe(true);
+    expect(screen.getByLabelText("Idle microphone indicator")).toBeInTheDocument();
+    expect(screen.getByText("Browser Speech Fallback")).toBeInTheDocument();
   });
 });

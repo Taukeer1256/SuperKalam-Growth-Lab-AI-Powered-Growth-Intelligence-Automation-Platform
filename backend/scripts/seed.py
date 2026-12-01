@@ -33,10 +33,13 @@ from app.models.models import (
     ExperimentResult,
     GeneratedContent,
     QuizQuestion,
+    RegionalCampaign,
     Report,
     ResearchSource,
     StudyPlan,
     UserSession,
+    VoiceFeedback,
+    VoiceGenerationLog,
 )
 
 ROOT_DATA_DIR = Path(__file__).resolve().parents[2] / "data"
@@ -132,6 +135,9 @@ CHANNEL_PROFILES: Dict[str, Dict[str, Any]] = {
 def _clear_all_tables(db: Session) -> None:
     """Delete records in foreign-key-safe order."""
     for model in [
+        VoiceGenerationLog,
+        VoiceFeedback,
+        RegionalCampaign,
         AssessmentResult,
         Assessment,
         AnalyticsEvent,
@@ -181,6 +187,30 @@ def _export_data_snapshots(
             writer.writerows(daily_rows_for_csv)
 
 
+def _ensure_missing_proposed_experiments(db: Session) -> int:
+    """Idempotently append any new seeded Proposed experiments without altering existing rows."""
+    existing_names = set(db.scalars(select(Experiment.name)).all())
+    added = 0
+    for exp_data in PROPOSED_EXPERIMENTS:
+        if exp_data["name"] in existing_names:
+            continue
+        ice = exp_data["impact_score"] * exp_data["confidence_score"] * exp_data["ease_score"]
+        db.add(
+            Experiment(
+                **exp_data,
+                ice_score=ice,
+                is_proposed_only=True,
+                results_summary="Not yet executed — proposed growth experiment awaiting prioritization and launch.",
+                learnings="Pending test execution.",
+                next_steps="Review ICE score, finalize measurement instrumentation, and run pilot cohort test.",
+            )
+        )
+        added += 1
+    if added > 0:
+        db.commit()
+    return added
+
+
 def seed_database(
     db: Session,
     reset: bool = False,
@@ -189,11 +219,12 @@ def seed_database(
 ) -> Dict[str, int]:
     """
     Populate SQLite/PostgreSQL with deterministic synthetic data, 35 UPSC questions,
-    15 proposed growth experiments, 6 competitor templates, sample drafts, and settings.
+    proposed growth experiments (including multilingual voice backlog), 6 competitor templates, and settings.
     """
     existing_channels = db.scalar(select(func.count(AcquisitionChannel.id))) or 0
     if existing_channels > 0 and not reset:
-        return {"skipped": 1, "channels": existing_channels}
+        added_exp = _ensure_missing_proposed_experiments(db)
+        return {"skipped": 1, "channels": existing_channels, "added_experiments": added_exp}
 
     if reset:
         _clear_all_tables(db)

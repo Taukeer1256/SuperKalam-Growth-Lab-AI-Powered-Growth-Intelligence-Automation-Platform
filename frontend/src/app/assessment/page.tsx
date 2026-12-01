@@ -10,14 +10,21 @@ import {
   Download,
   ExternalLink,
   GraduationCap,
+  Languages,
   LineChart,
+  Loader2,
   Play,
   ShieldAlert,
   Sparkles,
+  Volume2,
 } from "lucide-react";
+import { LanguageSelector } from "@/components/voice/LanguageSelector";
+import { useVoiceConfig } from "@/components/voice/useVoiceConfig";
+import { VoiceAudioPlayer } from "@/components/voice/VoiceAudioPlayer";
+import { VoiceRecorder } from "@/components/voice/VoiceRecorder";
 import { useAppContext } from "@/components/providers";
 import { EducationIllustration } from "@/components/brand/GrowthLabLogo";
-import { apiFetch } from "@/lib/api";
+import { SynthesizeResponse, TranslateResponse, apiFetch, getVoiceSessionId } from "@/lib/api";
 import { downloadTextFile } from "@/lib/utils";
 import {
   Badge,
@@ -105,6 +112,7 @@ const TOPICS_COVERED = [
 
 export default function AssessmentPage() {
   const { toast } = useAppContext();
+  const { status: voiceStatus, languages } = useVoiceConfig();
   const [stage, setStage] = useState<"landing" | "quiz" | "results">("landing");
   const [sessionData, setSessionData] = useState<StartResponse | null>(null);
   const [currentIdx, setCurrentIdx] = useState(0);
@@ -112,6 +120,14 @@ export default function AssessmentPage() {
   const [result, setResult] = useState<AssessmentResult | null>(null);
   const [funnel, setFunnel] = useState<FunnelTelemetry | null>(null);
   const [loading, setLoading] = useState(false);
+
+  // Voice & localization assistance state (never alters deterministic MCQ scoring)
+  const [voiceLang, setVoiceLang] = useState("hi-IN");
+  const [localizedQ, setLocalizedQ] = useState<Record<number, { question: string; options: string[] }>>({});
+  const [questionAudio, setQuestionAudio] = useState<Record<number, { tts: SynthesizeResponse; text: string }>>({});
+  const [spokenNoteByQ, setSpokenNoteByQ] = useState<Record<number, string>>({});
+  const [voiceBusyQ, setVoiceBusyQ] = useState<number | null>(null);
+  const [explanationAudio, setExplanationAudio] = useState<Record<number, { tts: SynthesizeResponse; text: string }>>({});
 
   const loadFunnel = useCallback(async () => {
     try {
@@ -343,14 +359,171 @@ export default function AssessmentPage() {
           </CardHeader>
 
           <CardContent className="space-y-6 pt-6">
-            <h3 className="text-base sm:text-lg font-semibold leading-relaxed text-foreground">
-              {sessionData.questions[currentIdx].question_text}
-            </h3>
+            {/* Non-destructive Multilingual Voice & Translation Assistant */}
+            <div className="rounded-xl border border-border bg-elevated p-3 space-y-2.5 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="w-64">
+                  <LanguageSelector
+                    id="quiz-voice-lang"
+                    value={voiceLang}
+                    onChange={setVoiceLang}
+                    languages={languages}
+                  />
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={voiceBusyQ === sessionData.questions[currentIdx].id}
+                    onClick={async () => {
+                      const q = sessionData.questions[currentIdx];
+                      setVoiceBusyQ(q.id);
+                      try {
+                        if (voiceLang === "en-IN") {
+                          setLocalizedQ((p) => ({
+                            ...p,
+                            [q.id]: { question: q.question_text, options: q.options },
+                          }));
+                          return;
+                        }
+                        const qTr = await apiFetch<TranslateResponse>("/api/voice/translate", {
+                          method: "POST",
+                          body: JSON.stringify({
+                            text: q.question_text,
+                            source_language_code: "en-IN",
+                            target_language_code: voiceLang,
+                            style: "formal",
+                            session_id: getVoiceSessionId(),
+                          }),
+                        });
+                        const joinedOpts = q.options.map((o, idx) => `${idx + 1}) ${o}`).join(" || ");
+                        const optTr = await apiFetch<TranslateResponse>("/api/voice/translate", {
+                          method: "POST",
+                          body: JSON.stringify({
+                            text: joinedOpts,
+                            source_language_code: "en-IN",
+                            target_language_code: voiceLang,
+                            style: "formal",
+                            session_id: getVoiceSessionId(),
+                          }),
+                        });
+                        const splitOpts = optTr.translated_text
+                          .split("||")
+                          .map((s) => s.replace(/^\d+\)\s*/, "").trim());
+                        setLocalizedQ((p) => ({
+                          ...p,
+                          [q.id]: {
+                            question: qTr.translated_text,
+                            options: splitOpts.length === q.options.length ? splitOpts : q.options,
+                          },
+                        }));
+                      } catch (err) {
+                        toast({
+                          title: "Translation failed",
+                          description: err instanceof Error ? err.message : "Error",
+                          variant: "error",
+                        });
+                      } finally {
+                        setVoiceBusyQ(null);
+                      }
+                    }}
+                  >
+                    <Languages className="h-3.5 w-3.5" /> Translate Q &amp; Options
+                  </Button>
+
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={voiceBusyQ === sessionData.questions[currentIdx].id}
+                    onClick={async () => {
+                      const q = sessionData.questions[currentIdx];
+                      const ttsTarget = languages.find((l) => l.code === voiceLang)?.tts_supported
+                        ? voiceLang
+                        : "en-IN";
+                      setVoiceBusyQ(q.id);
+                      try {
+                        const loc = localizedQ[q.id];
+                        let speakText =
+                          ttsTarget !== "en-IN" && loc
+                            ? loc.question
+                            : q.question_text;
+                        if (ttsTarget !== "en-IN" && !loc) {
+                          const tr = await apiFetch<TranslateResponse>("/api/voice/translate", {
+                            method: "POST",
+                            body: JSON.stringify({
+                              text: q.question_text,
+                              source_language_code: "en-IN",
+                              target_language_code: ttsTarget,
+                              style: "formal",
+                              session_id: getVoiceSessionId(),
+                            }),
+                          });
+                          speakText = tr.translated_text || q.question_text;
+                        }
+                        const tts = await apiFetch<SynthesizeResponse>("/api/voice/synthesize", {
+                          method: "POST",
+                          body: JSON.stringify({
+                            text: speakText,
+                            language_code: ttsTarget,
+                            speaker: "ishita",
+                            feature_area: "upsc_assessment",
+                            session_id: getVoiceSessionId(),
+                          }),
+                        });
+                        setQuestionAudio((p) => ({ ...p, [q.id]: { tts, text: speakText } }));
+                      } catch (err) {
+                        toast({
+                          title: "Audio narration failed",
+                          description: err instanceof Error ? err.message : "Error",
+                          variant: "error",
+                        });
+                      } finally {
+                        setVoiceBusyQ(null);
+                      }
+                    }}
+                  >
+                    {voiceBusyQ === sessionData.questions[currentIdx].id ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Volume2 className="h-3.5 w-3.5" />
+                    )}
+                    <span>Listen Question</span>
+                  </Button>
+                </div>
+              </div>
+
+              {questionAudio[sessionData.questions[currentIdx].id] && (
+                <VoiceAudioPlayer
+                  audioBase64={questionAudio[sessionData.questions[currentIdx].id].tts.audio_base64}
+                  mimeType={questionAudio[sessionData.questions[currentIdx].id].tts.audio_mime_type}
+                  fallbackText={questionAudio[sessionData.questions[currentIdx].id].text}
+                  languageCode={questionAudio[sessionData.questions[currentIdx].id].tts.language_code}
+                  providerMode={questionAudio[sessionData.questions[currentIdx].id].tts.provider_mode}
+                  durationSeconds={questionAudio[sessionData.questions[currentIdx].id].tts.duration_seconds}
+                  compact
+                  featureArea="upsc_assessment"
+                />
+              )}
+            </div>
+
+            <div className="space-y-1.5">
+              <h3 className="text-base sm:text-lg font-semibold leading-relaxed text-foreground">
+                {sessionData.questions[currentIdx].question_text}
+              </h3>
+              {localizedQ[sessionData.questions[currentIdx].id] && (
+                <p className="rounded-xl border border-primary/20 bg-pastel-purple px-3 py-2 text-sm text-foreground">
+                  {localizedQ[sessionData.questions[currentIdx].id].question}
+                </p>
+              )}
+            </div>
 
             <div className="space-y-2.5">
               {sessionData.questions[currentIdx].options.map((opt, idx) => {
                 const qid = sessionData.questions[currentIdx].id;
                 const isSelected = answers[qid] === idx;
+                const translatedOpt = localizedQ[qid]?.options?.[idx];
                 return (
                   <button
                     key={idx}
@@ -371,11 +544,40 @@ export default function AssessmentPage() {
                     >
                       {String.fromCharCode(65 + idx)}
                     </span>
-                    <span className="leading-snug">{opt}</span>
+                    <span className="leading-snug">
+                      {opt}
+                      {translatedOpt && translatedOpt !== opt && (
+                        <span className="mt-0.5 block text-xs text-primary-accent">{translatedOpt}</span>
+                      )}
+                    </span>
                   </button>
                 );
               })}
             </div>
+
+            <CollapsibleSection title="Optional: Spoken recall practice (non-graded · confirm MCQ choice explicitly above)">
+              <div className="space-y-2">
+                <VoiceRecorder
+                  compact
+                  languageCode={voiceLang}
+                  mode="codemix"
+                  sarvamAvailable={voiceStatus?.provider_mode === "sarvam_live"}
+                  buttonLabel="Record your reasoning aloud"
+                  onTranscribed={(r) => {
+                    const qid = sessionData.questions[currentIdx].id;
+                    if (r.transcript) {
+                      setSpokenNoteByQ((p) => ({ ...p, [qid]: r.transcript }));
+                    }
+                  }}
+                />
+                {spokenNoteByQ[sessionData.questions[currentIdx].id] && (
+                  <div className="rounded-lg border border-border bg-surface p-2.5 text-xs text-foreground">
+                    <strong>Spoken Practice Transcript: </strong>
+                    {spokenNoteByQ[sessionData.questions[currentIdx].id]}
+                  </div>
+                )}
+              </div>
+            </CollapsibleSection>
 
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
               <Button
@@ -558,6 +760,74 @@ export default function AssessmentPage() {
                   <p className="rounded-lg bg-elevated/50 p-3 text-muted-foreground leading-relaxed">
                     {a.explanation} <span className="italic">({a.source_note})</span>
                   </p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={voiceBusyQ === a.question_id}
+                      onClick={async () => {
+                        const ttsLang = languages.find((l) => l.code === voiceLang)?.tts_supported
+                          ? voiceLang
+                          : "en-IN";
+                        setVoiceBusyQ(a.question_id);
+                        try {
+                          let text = a.explanation;
+                          if (ttsLang !== "en-IN") {
+                            const tr = await apiFetch<TranslateResponse>("/api/voice/translate", {
+                              method: "POST",
+                              body: JSON.stringify({
+                                text: a.explanation,
+                                source_language_code: "en-IN",
+                                target_language_code: ttsLang,
+                                style: "formal",
+                                session_id: getVoiceSessionId(),
+                              }),
+                            });
+                            text = tr.translated_text || a.explanation;
+                          }
+                          const tts = await apiFetch<SynthesizeResponse>("/api/voice/synthesize", {
+                            method: "POST",
+                            body: JSON.stringify({
+                              text,
+                              language_code: ttsLang,
+                              speaker: "priya",
+                              feature_area: "upsc_assessment_review",
+                              session_id: getVoiceSessionId(),
+                            }),
+                          });
+                          setExplanationAudio((p) => ({ ...p, [a.question_id]: { tts, text } }));
+                        } catch (err) {
+                          toast({
+                            title: "Explanation audio failed",
+                            description: err instanceof Error ? err.message : "Error",
+                            variant: "error",
+                          });
+                        } finally {
+                          setVoiceBusyQ(null);
+                        }
+                      }}
+                    >
+                      {voiceBusyQ === a.question_id ? (
+                        <Loader2 className="h-3 w-3 animate-spin" />
+                      ) : (
+                        <Volume2 className="h-3 w-3" />
+                      )}
+                      <span>Listen Explanation ({voiceLang})</span>
+                    </Button>
+                  </div>
+                  {explanationAudio[a.question_id] && (
+                    <VoiceAudioPlayer
+                      audioBase64={explanationAudio[a.question_id].tts.audio_base64}
+                      mimeType={explanationAudio[a.question_id].tts.audio_mime_type}
+                      fallbackText={explanationAudio[a.question_id].text}
+                      languageCode={explanationAudio[a.question_id].tts.language_code}
+                      providerMode={explanationAudio[a.question_id].tts.provider_mode}
+                      durationSeconds={explanationAudio[a.question_id].tts.duration_seconds}
+                      compact
+                      featureArea="upsc_assessment_review"
+                    />
+                  )}
                 </div>
               ))}
             </CardContent>

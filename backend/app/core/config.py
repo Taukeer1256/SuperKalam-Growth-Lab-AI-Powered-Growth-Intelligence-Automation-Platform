@@ -28,7 +28,22 @@ class Settings(BaseSettings):
     CORS_ORIGINS: str = "http://localhost:3000,http://127.0.0.1:3000"
     CORS_ORIGIN_REGEX: str = ""
     RATE_LIMIT_PER_MINUTE: int = 180
-    MAX_REQUEST_BODY_BYTES: int = 1_048_576  # 1 MB
+    MAX_REQUEST_BODY_BYTES: int = 1_048_576  # 1 MB default
+    SARVAM_UPLOAD_MAX_BYTES: int = 5_242_880  # 5 MB audio upload cap
+
+    # Sarvam AI Server-Side Configuration (never expose SARVAM_API_KEY to frontend)
+    SARVAM_API_KEY: str = ""
+    SARVAM_BASE_URL: str = "https://api.sarvam.ai"
+    SARVAM_STT_MODEL: str = "saaras:v4"
+    SARVAM_TTS_MODEL: str = "bulbul:v3"
+    SARVAM_TRANSLATION_MODEL: str = "sarvam-translate:v1"
+    SARVAM_CHAT_MODEL: str = "sarvam-105b"
+    SARVAM_DEFAULT_LANGUAGE: str = "hi-IN"
+    SARVAM_VOICE_ENABLED: bool = True
+    SARVAM_MAX_RECORDING_SECONDS: int = 25
+    SARVAM_MAX_DAILY_REQUESTS: int = 100
+    SARVAM_MAX_SESSION_REQUESTS: int = 35
+    SARVAM_TIMEOUT_SECONDS: int = 30
 
     model_config = SettingsConfigDict(
         env_file=[str(ROOT_DIR / ".env"), str(BASE_DIR / ".env")],
@@ -43,6 +58,10 @@ class Settings(BaseSettings):
     @property
     def is_sqlite(self) -> bool:
         return self.DATABASE_URL.startswith("sqlite")
+
+    @property
+    def sarvam_configured(self) -> bool:
+        return self.SARVAM_VOICE_ENABLED and bool(self.SARVAM_API_KEY.strip())
 
 
 @lru_cache

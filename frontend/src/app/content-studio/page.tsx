@@ -9,14 +9,19 @@ import {
   Download,
   Edit3,
   FileDown,
+  Loader2,
   RefreshCw,
   Save,
   Sparkles,
   Trash2,
+  Volume2,
   XCircle,
 } from "lucide-react";
+import { LanguageSelector } from "@/components/voice/LanguageSelector";
+import { useVoiceConfig } from "@/components/voice/useVoiceConfig";
+import { VoiceAudioPlayer } from "@/components/voice/VoiceAudioPlayer";
 import { useAppContext } from "@/components/providers";
-import { ContentDraft, apiFetch, useApiBaseUrl } from "@/lib/api";
+import { ContentDraft, SynthesizeResponse, TranslateResponse, apiFetch, getVoiceSessionId, useApiBaseUrl } from "@/lib/api";
 import { downloadTextFile } from "@/lib/utils";
 import {
   Badge,
@@ -48,6 +53,8 @@ const CONTENT_FORMATS = [
   "Multiple-choice quiz",
   "Landing page copy",
   "Opt-in notification draft",
+  "Daily current affairs audio",
+  "UPSC audio explainer",
 ];
 
 const FORMAT_TONES: Record<string, PastelTone> = {
@@ -61,11 +68,19 @@ const FORMAT_TONES: Record<string, PastelTone> = {
   "Multiple-choice quiz": "coral",
   "Landing page copy": "purple",
   "Opt-in notification draft": "yellow",
+  "Daily current affairs audio": "coral",
+  "UPSC audio explainer": "purple",
 };
 
 export default function ContentStudioPage() {
   const apiBaseUrl = useApiBaseUrl();
   const { toast } = useAppContext();
+  const { languages, speakers } = useVoiceConfig();
+  const [voiceLang, setVoiceLang] = useState("hi-IN");
+  const [voiceSpeaker, setVoiceSpeaker] = useState("shubh");
+  const [translatedVoiceScript, setTranslatedVoiceScript] = useState("");
+  const [voiceAudio, setVoiceAudio] = useState<SynthesizeResponse | null>(null);
+  const [voiceLoading, setVoiceLoading] = useState(false);
 
   const [topic, setTopic] = useState("Article 123 Presidential Ordinance Power");
   const [targetAudience, setTargetAudience] = useState("UPSC CSE Prelims & Mains Aspirants");
@@ -568,6 +583,128 @@ export default function ContentStudioPage() {
                       <MarkdownViewer content={selected.content_body} />
                     </div>
                   )}
+
+                  {/* Regional Audio Voiceover Studio Extension */}
+                  <div className="rounded-2xl border border-border bg-elevated p-4 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <Volume2 className="h-4 w-4 text-primary-accent" />
+                        <span className="text-xs font-semibold text-foreground">
+                          Audio Voiceover Studio (Sarvam bulbul:v3)
+                        </span>
+                      </div>
+                      <Badge variant="default">Multilingual Voiceover</Badge>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <LanguageSelector
+                        id="content-voice-lang"
+                        label="Target Voiceover Language"
+                        value={voiceLang}
+                        onChange={(v) => {
+                          setVoiceLang(v);
+                          setVoiceAudio(null);
+                        }}
+                        languages={languages}
+                        disableUnsupportedTts
+                      />
+                      <div className="space-y-1.5">
+                        <label htmlFor="content-voice-speaker" className="text-xs font-medium text-foreground">
+                          Voice Speaker
+                        </label>
+                        <Select
+                          id="content-voice-speaker"
+                          value={voiceSpeaker}
+                          onChange={(e) => setVoiceSpeaker(e.target.value)}
+                        >
+                          {speakers.map((sp) => (
+                            <option key={sp.id} value={sp.id}>
+                              {sp.label} — {sp.style}
+                            </option>
+                          ))}
+                        </Select>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      <Button
+                        type="button"
+                        size="sm"
+                        disabled={voiceLoading}
+                        onClick={async () => {
+                          setVoiceLoading(true);
+                          setVoiceAudio(null);
+                          try {
+                            const plainBody = `${selected.title}. ${selected.content_body}`
+                              .replace(/[#*_`>-]/g, " ")
+                              .replace(/\s+/g, " ")
+                              .trim()
+                              .slice(0, 1800);
+                            let scriptToSpeak = plainBody;
+                            if (voiceLang !== "en-IN") {
+                              const tr = await apiFetch<TranslateResponse>("/api/voice/translate", {
+                                method: "POST",
+                                body: JSON.stringify({
+                                  text: plainBody,
+                                  source_language_code: "en-IN",
+                                  target_language_code: voiceLang,
+                                  style: "conversational",
+                                  session_id: getVoiceSessionId(),
+                                }),
+                              });
+                              scriptToSpeak = tr.translated_text || plainBody;
+                            }
+                            setTranslatedVoiceScript(scriptToSpeak);
+                            const tts = await apiFetch<SynthesizeResponse>("/api/voice/synthesize", {
+                              method: "POST",
+                              body: JSON.stringify({
+                                text: scriptToSpeak,
+                                language_code: voiceLang,
+                                speaker: voiceSpeaker,
+                                feature_area: "content_audio_studio",
+                                session_id: getVoiceSessionId(),
+                              }),
+                            });
+                            setVoiceAudio(tts);
+                          } catch (err) {
+                            toast({
+                              title: "Voiceover synthesis failed",
+                              description: err instanceof Error ? err.message : "Error",
+                              variant: "error",
+                            });
+                          } finally {
+                            setVoiceLoading(false);
+                          }
+                        }}
+                      >
+                        {voiceLoading ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <Volume2 className="h-3.5 w-3.5" />
+                        )}
+                        <span>{voiceLoading ? "Preparing Audio..." : "Localize & Generate Voiceover"}</span>
+                      </Button>
+                    </div>
+
+                    {translatedVoiceScript && (
+                      <div className="rounded-xl border border-border bg-surface p-2.5 text-[11px] text-muted-foreground max-h-24 overflow-y-auto">
+                        {translatedVoiceScript}
+                      </div>
+                    )}
+
+                    {voiceAudio && (
+                      <VoiceAudioPlayer
+                        audioBase64={voiceAudio.audio_base64}
+                        mimeType={voiceAudio.audio_mime_type}
+                        fallbackText={translatedVoiceScript || selected.title}
+                        languageCode={voiceLang}
+                        providerMode={voiceAudio.provider_mode}
+                        durationSeconds={voiceAudio.duration_seconds}
+                        label={`${selected.content_format} (${voiceLang})`}
+                        featureArea="content_audio_studio"
+                      />
+                    )}
+                  </div>
                 </CardContent>
               </>
             ) : (

@@ -2,10 +2,14 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Bot, Send, Sparkles } from "lucide-react";
+import { ArrowRight, Bot, Loader2, Send, Sparkles, Volume2 } from "lucide-react";
+import { LanguageSelector } from "@/components/voice/LanguageSelector";
+import { useVoiceConfig } from "@/components/voice/useVoiceConfig";
+import { VoiceAudioPlayer } from "@/components/voice/VoiceAudioPlayer";
+import { VoiceRecorder } from "@/components/voice/VoiceRecorder";
 import { useAppContext } from "@/components/providers";
 import { CopilotIllustration } from "@/components/brand/GrowthLabLogo";
-import { apiFetch } from "@/lib/api";
+import { SynthesizeResponse, TranslateResponse, apiFetch, getVoiceSessionId } from "@/lib/api";
 import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Input } from "@/components/ui/primitives";
 import { MarkdownViewer } from "@/components/ui/MarkdownViewer";
 import { GenerationModeBadge, PageHeader } from "@/components/ui/StateBanners";
@@ -49,8 +53,12 @@ interface CopilotResponse {
 
 export default function CopilotPage() {
   const { toast } = useAppContext();
+  const { status: voiceStatus, languages } = useVoiceConfig();
   const [question, setQuestion] = useState("");
   const [periodDays, setPeriodDays] = useState(30);
+  const [voiceLang, setVoiceLang] = useState("en-IN");
+  const [audioByMsgId, setAudioByMsgId] = useState<Record<number, { tts: SynthesizeResponse; text: string }>>({});
+  const [speakingMsgId, setSpeakingMsgId] = useState<number | null>(null);
   const [history, setHistory] = useState<CopilotHistoryItem[]>([]);
   const [sending, setSending] = useState(false);
 
@@ -75,10 +83,28 @@ export default function CopilotPage() {
     setSending(true);
     setQuestion("");
     try {
+      let queryForBackend = clean;
+      if (voiceLang !== "en-IN" && /[^\u0000-\u007F]/.test(clean)) {
+        try {
+          const tr = await apiFetch<TranslateResponse>("/api/voice/translate", {
+            method: "POST",
+            body: JSON.stringify({
+              text: clean,
+              source_language_code: voiceLang,
+              target_language_code: "en-IN",
+              style: "conversational",
+              session_id: getVoiceSessionId(),
+            }),
+          });
+          if (tr.translated_text) queryForBackend = tr.translated_text;
+        } catch {
+          // keep original query if translation fails
+        }
+      }
       const res = await apiFetch<CopilotResponse>("/api/copilot/chat", {
         method: "POST",
         body: JSON.stringify({
-          message: clean,
+          message: queryForBackend,
           conversation_key: "default-growth-session",
           period_days: periodDays,
         }),
@@ -92,6 +118,51 @@ export default function CopilotPage() {
       });
     } finally {
       setSending(false);
+    }
+  };
+
+  const speakAssistantMessage = async (msg: CopilotHistoryItem) => {
+    const targetLang = languages.find((l) => l.code === voiceLang)?.tts_supported ? voiceLang : "en-IN";
+    setSpeakingMsgId(msg.id);
+    try {
+      const cleanSummary = msg.message
+        .replace(/[#*_`>|]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 1400);
+      let spokenText = cleanSummary;
+      if (targetLang !== "en-IN") {
+        const tr = await apiFetch<TranslateResponse>("/api/voice/translate", {
+          method: "POST",
+          body: JSON.stringify({
+            text: cleanSummary,
+            source_language_code: "en-IN",
+            target_language_code: targetLang,
+            style: "conversational",
+            session_id: getVoiceSessionId(),
+          }),
+        });
+        spokenText = tr.translated_text || cleanSummary;
+      }
+      const tts = await apiFetch<SynthesizeResponse>("/api/voice/synthesize", {
+        method: "POST",
+        body: JSON.stringify({
+          text: spokenText,
+          language_code: targetLang,
+          speaker: "shubh",
+          feature_area: "growth_copilot",
+          session_id: getVoiceSessionId(),
+        }),
+      });
+      setAudioByMsgId((prev) => ({ ...prev, [msg.id]: { tts, text: spokenText } }));
+    } catch (e) {
+      toast({
+        title: "Could not synthesize insight",
+        description: e instanceof Error ? e.message : "Error",
+        variant: "error",
+      });
+    } finally {
+      setSpeakingMsgId(null);
     }
   };
 
@@ -165,15 +236,26 @@ export default function CopilotPage() {
         </Card>
 
         <Card className="lg:col-span-8 flex flex-col min-h-[600px] bg-surface">
-          <CardHeader className="border-b border-border">
-            <div className="flex items-center justify-between">
+          <CardHeader className="border-b border-border space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <CardTitle className="flex items-center gap-2">
                 <Bot className="h-4 w-4 text-primary-accent" /> Growth analyst thread
               </CardTitle>
-              <Badge variant="default">Evidence-Grounded Mode</Badge>
+              <div className="flex items-center gap-2">
+                <div className="w-48">
+                  <LanguageSelector
+                    id="copilot-voice-lang"
+                    value={voiceLang}
+                    onChange={setVoiceLang}
+                    languages={languages}
+                    disableUnsupportedTts
+                  />
+                </div>
+                <Badge variant="default">Evidence-Grounded Mode</Badge>
+              </div>
             </div>
             <CardDescription>
-              Distinguishes observed synthetic telemetry from proposed experiments.
+              Distinguishes observed synthetic telemetry from proposed experiments. Speak or listen in Indian languages.
             </CardDescription>
           </CardHeader>
 
@@ -204,6 +286,39 @@ export default function CopilotPage() {
                   <p className="text-xs text-foreground">{m.message}</p>
                 ) : (
                   <div className="space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[11px] text-muted-foreground">
+                        Metric-grounded summary (synthetic data)
+                      </span>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={speakingMsgId === m.id}
+                        onClick={() => void speakAssistantMessage(m)}
+                      >
+                        {speakingMsgId === m.id ? (
+                          <Loader2 className="h-3 w-3 animate-spin" />
+                        ) : (
+                          <Volume2 className="h-3 w-3" />
+                        )}
+                        <span>Listen ({voiceLang})</span>
+                      </Button>
+                    </div>
+
+                    {audioByMsgId[m.id] && (
+                      <VoiceAudioPlayer
+                        audioBase64={audioByMsgId[m.id].tts.audio_base64}
+                        mimeType={audioByMsgId[m.id].tts.audio_mime_type}
+                        fallbackText={audioByMsgId[m.id].text}
+                        languageCode={audioByMsgId[m.id].tts.language_code}
+                        providerMode={audioByMsgId[m.id].tts.provider_mode}
+                        durationSeconds={audioByMsgId[m.id].tts.duration_seconds}
+                        compact
+                        featureArea="growth_copilot"
+                      />
+                    )}
+
                     <MarkdownViewer content={m.message} />
 
                     {m.evidence?.observations && m.evidence.observations.length > 0 && (
@@ -245,7 +360,22 @@ export default function CopilotPage() {
             )}
           </CardContent>
 
-          <div className="p-4 pt-2">
+          <div className="p-4 pt-2 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <VoiceRecorder
+                compact
+                languageCode={voiceLang}
+                mode="codemix"
+                sarvamAvailable={voiceStatus?.provider_mode === "sarvam_live"}
+                buttonLabel="Speak Question"
+                onTranscribed={(res) => {
+                  if (res.transcript) setQuestion(res.transcript);
+                }}
+              />
+              <span className="text-[11px] text-muted-foreground">
+                Voice input populates the prompt box for review before sending.
+              </span>
+            </div>
             <form
               onSubmit={(e) => {
                 e.preventDefault();

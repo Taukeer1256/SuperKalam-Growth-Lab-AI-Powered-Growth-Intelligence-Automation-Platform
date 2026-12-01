@@ -30,3 +30,19 @@ services:
         value: https://your-vercel-app.vercel.app,http://localhost:3000
       - key: CORS_ORIGIN_REGEX
         value: https://.*\.vercel\.app
+      - key: SARVAM_VOICE_ENABLED
+        value: "true"
+      - key: SARVAM_STT_MODEL
+        value: saaras:v4
+      - key: SARVAM_TTS_MODEL
+        value: bulbul:v3
+      - key: SARVAM_TRANSLATION_MODEL
+        value: sarvam-translate:v1
+      - key: SARVAM_CHAT_MODEL
+        value: sarvam-105b
+      - key: SARVAM_DEFAULT_LANGUAGE
+        value: hi-IN
+      - key: SARVAM_MAX_RECORDING_SECONDS
+        value: "25"
+      - key: SARVAM_MAX_DAILY_REQUESTS
+        value: "100"

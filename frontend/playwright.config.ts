@@ -22,7 +22,7 @@ const executablePath = resolveChromiumExecutable();
 
 export default defineConfig({
   testDir: "./e2e",
-  timeout: 90000,
+  timeout: 180000,
   fullyParallel: false,
   retries: 0,
   reporter: "list",

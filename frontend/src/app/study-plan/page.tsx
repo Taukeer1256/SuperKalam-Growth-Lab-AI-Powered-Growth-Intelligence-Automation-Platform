@@ -2,9 +2,12 @@
 
 import React, { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { CalendarCheck2, Download, Printer, Save, Sparkles } from "lucide-react";
+import { CalendarCheck2, Download, Loader2, Printer, Save, Sparkles, Volume2 } from "lucide-react";
+import { LanguageSelector } from "@/components/voice/LanguageSelector";
+import { useVoiceConfig } from "@/components/voice/useVoiceConfig";
+import { VoiceAudioPlayer } from "@/components/voice/VoiceAudioPlayer";
 import { useAppContext } from "@/components/providers";
-import { apiFetch } from "@/lib/api";
+import { SynthesizeResponse, TranslateResponse, apiFetch, getVoiceSessionId } from "@/lib/api";
 import { downloadTextFile } from "@/lib/utils";
 import {
   Badge,
@@ -61,6 +64,11 @@ const ALL_SUBJECTS = [
 function StudyPlanContent() {
   const searchParams = useSearchParams();
   const { toast } = useAppContext();
+  const { languages } = useVoiceConfig();
+  const [audioLang, setAudioLang] = useState("hi-IN");
+  const [planAudio, setPlanAudio] = useState<{ tts: SynthesizeResponse; text: string } | null>(null);
+  const [dayAudioByDay, setDayAudioByDay] = useState<Record<number, { tts: SynthesizeResponse; text: string }>>({});
+  const [speakingKey, setSpeakingKey] = useState<string | null>(null);
 
   const [level, setLevel] = useState("Intermediate");
   const [dailyHours, setDailyHours] = useState(6);
@@ -353,6 +361,87 @@ function StudyPlanContent() {
               </CardHeader>
 
               <CardContent className="space-y-5 pt-4">
+                <div className="rounded-xl border border-border bg-elevated p-3 space-y-2.5 text-xs no-print">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="w-64">
+                      <LanguageSelector
+                        id="study-plan-audio-lang"
+                        label="Multilingual Study Plan Audio"
+                        value={audioLang}
+                        onChange={(v) => {
+                          setAudioLang(v);
+                          setPlanAudio(null);
+                        }}
+                        languages={languages}
+                        disableUnsupportedTts
+                      />
+                    </div>
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={speakingKey === "summary"}
+                      onClick={async () => {
+                        setSpeakingKey("summary");
+                        try {
+                          const summaryEn = `${activePlan.title}. ${activePlan.weekly_objectives.slice(0, 2).join(". ")}. Day 1 focus: ${activePlan.schedule[0]?.focus || "Core NCERT review"}.`;
+                          let finalScript = summaryEn;
+                          if (audioLang !== "en-IN") {
+                            const tr = await apiFetch<TranslateResponse>("/api/voice/translate", {
+                              method: "POST",
+                              body: JSON.stringify({
+                                text: summaryEn,
+                                source_language_code: "en-IN",
+                                target_language_code: audioLang,
+                                style: "conversational",
+                                session_id: getVoiceSessionId(),
+                              }),
+                            });
+                            finalScript = tr.translated_text || summaryEn;
+                          }
+                          const tts = await apiFetch<SynthesizeResponse>("/api/voice/synthesize", {
+                            method: "POST",
+                            body: JSON.stringify({
+                              text: finalScript,
+                              language_code: audioLang,
+                              speaker: "rohan",
+                              feature_area: "study_plan",
+                              session_id: getVoiceSessionId(),
+                            }),
+                          });
+                          setPlanAudio({ tts, text: finalScript });
+                        } catch (err) {
+                          toast({
+                            title: "Study plan audio failed",
+                            description: err instanceof Error ? err.message : "Error",
+                            variant: "error",
+                          });
+                        } finally {
+                          setSpeakingKey(null);
+                        }
+                      }}
+                    >
+                      {speakingKey === "summary" ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <Volume2 className="h-3.5 w-3.5" />
+                      )}
+                      <span>Listen to Plan Summary</span>
+                    </Button>
+                  </div>
+                  {planAudio && (
+                    <VoiceAudioPlayer
+                      audioBase64={planAudio.tts.audio_base64}
+                      mimeType={planAudio.tts.audio_mime_type}
+                      fallbackText={planAudio.text}
+                      languageCode={planAudio.tts.language_code}
+                      providerMode={planAudio.tts.provider_mode}
+                      durationSeconds={planAudio.tts.duration_seconds}
+                      label={`Study Plan Overview (${audioLang})`}
+                      featureArea="study_plan"
+                    />
+                  )}
+                </div>
+
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2 text-xs">
                   <div className="rounded-lg border border-border bg-elevated/50 p-3">
                     <div className="font-semibold text-foreground mb-1.5">Weekly objectives</div>
@@ -378,7 +467,73 @@ function StudyPlanContent() {
                           onChange={(e) => updateDayFocus(dIdx, e.target.value)}
                           className="h-8 flex-1 text-xs font-medium"
                         />
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          className="no-print"
+                          disabled={speakingKey === `day-${dayObj.day}`}
+                          onClick={async () => {
+                            const key = `day-${dayObj.day}`;
+                            setSpeakingKey(key);
+                            try {
+                              const daySummaryEn = `Day ${dayObj.day}: ${dayObj.focus}. ${dayObj.blocks.map((b) => `${b.time}: ${b.task}`).join(". ")}`;
+                              let spoken = daySummaryEn;
+                              if (audioLang !== "en-IN") {
+                                const tr = await apiFetch<TranslateResponse>("/api/voice/translate", {
+                                  method: "POST",
+                                  body: JSON.stringify({
+                                    text: daySummaryEn,
+                                    source_language_code: "en-IN",
+                                    target_language_code: audioLang,
+                                    style: "conversational",
+                                    session_id: getVoiceSessionId(),
+                                  }),
+                                });
+                                spoken = tr.translated_text || daySummaryEn;
+                              }
+                              const tts = await apiFetch<SynthesizeResponse>("/api/voice/synthesize", {
+                                method: "POST",
+                                body: JSON.stringify({
+                                  text: spoken,
+                                  language_code: audioLang,
+                                  speaker: "neha",
+                                  feature_area: "study_plan_day",
+                                  session_id: getVoiceSessionId(),
+                                }),
+                              });
+                              setDayAudioByDay((p) => ({ ...p, [dayObj.day]: { tts, text: spoken } }));
+                            } catch (err) {
+                              toast({
+                                title: `Day ${dayObj.day} narration failed`,
+                                description: err instanceof Error ? err.message : "Error",
+                                variant: "error",
+                              });
+                            } finally {
+                              setSpeakingKey(null);
+                            }
+                          }}
+                        >
+                          {speakingKey === `day-${dayObj.day}` ? (
+                            <Loader2 className="h-3 w-3 animate-spin" />
+                          ) : (
+                            <Volume2 className="h-3 w-3" />
+                          )}
+                          <span>Listen</span>
+                        </Button>
                       </div>
+                      {dayAudioByDay[dayObj.day] && (
+                        <VoiceAudioPlayer
+                          audioBase64={dayAudioByDay[dayObj.day].tts.audio_base64}
+                          mimeType={dayAudioByDay[dayObj.day].tts.audio_mime_type}
+                          fallbackText={dayAudioByDay[dayObj.day].text}
+                          languageCode={dayAudioByDay[dayObj.day].tts.language_code}
+                          providerMode={dayAudioByDay[dayObj.day].tts.provider_mode}
+                          durationSeconds={dayAudioByDay[dayObj.day].tts.duration_seconds}
+                          compact
+                          featureArea="study_plan_day"
+                        />
+                      )}
                       <div className="space-y-1.5">
                         {dayObj.blocks.map((blk, bIdx) => (
                           <div

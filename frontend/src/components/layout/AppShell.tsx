@@ -45,6 +45,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [openGroups, setOpenGroups] = useState<Record<NavGroupKey, boolean>>({
     WORKSPACE: true,
     "GROWTH TOOLS": true,
+    "VOICE INTELLIGENCE": true,
     INTELLIGENCE: true,
     OPERATIONS: true,
   });

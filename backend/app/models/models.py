@@ -326,3 +326,70 @@ class ApplicationSetting(Base):
     value: Mapped[str] = mapped_column(Text, nullable=False)
     description: Mapped[str] = mapped_column(Text, default="", nullable=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), onupdate=func.now(), nullable=False)
+
+
+class VoiceGenerationLog(Base):
+    """Stores operational telemetry for Sarvam voice operations without storing raw user audio."""
+
+    __tablename__ = "voice_generation_logs"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    feature_area: Mapped[str] = mapped_column(String(64), default="voice_studio", nullable=False, index=True)
+    operation_type: Mapped[str] = mapped_column(String(40), nullable=False, index=True)  # stt | tts | translate | conversation | feedback
+    language_code: Mapped[str] = mapped_column(String(24), default="hi-IN", nullable=False, index=True)
+    target_language_code: Mapped[Optional[str]] = mapped_column(String(24), nullable=True)
+    model_used: Mapped[str] = mapped_column(String(64), default="", nullable=False)
+    provider_mode: Mapped[str] = mapped_column(String(40), default="sarvam_live", nullable=False)
+    status: Mapped[str] = mapped_column(String(32), default="succeeded", nullable=False, index=True)
+    latency_ms: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    input_chars: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    audio_duration_sec: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
+    estimated_cost_inr: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
+    is_cached: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    session_id: Mapped[str] = mapped_column(String(64), default="anon-voice-session", nullable=False, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), nullable=False, index=True)
+
+
+class VoiceFeedback(Base):
+    """Opt-in student voice feedback after explicit consent & user transcript review."""
+
+    __tablename__ = "voice_feedback"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    user_pseudo_id: Mapped[str] = mapped_column(String(64), default="anon-learner", nullable=False)
+    consent_given: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    language_code: Mapped[str] = mapped_column(String(24), default="hi-IN", nullable=False, index=True)
+    original_transcript: Mapped[str] = mapped_column(Text, nullable=False)
+    english_translation: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    edited_by_user: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    category: Mapped[str] = mapped_column(String(80), default="Product usability", nullable=False, index=True)
+    category_is_ai_estimate: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    ai_summary: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    ai_mode: Mapped[str] = mapped_column(String(40), default="rule_based_demo_fallback", nullable=False)
+    latency_ms: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), nullable=False, index=True)
+
+
+class RegionalCampaign(Base):
+    """Proposed regional marketing & voiceover campaign drafts (never auto-sent)."""
+
+    __tablename__ = "regional_campaigns"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    title: Mapped[str] = mapped_column(String(220), nullable=False)
+    language_code: Mapped[str] = mapped_column(String(24), nullable=False, index=True)
+    region: Mapped[str] = mapped_column(String(120), nullable=False)
+    channel: Mapped[str] = mapped_column(String(80), nullable=False)
+    target_audience: Mapped[str] = mapped_column(String(180), nullable=False)
+    asset_type: Mapped[str] = mapped_column(String(80), nullable=False)
+    headline: Mapped[str] = mapped_column(String(260), nullable=False)
+    body_copy: Mapped[str] = mapped_column(Text, nullable=False)
+    cta: Mapped[str] = mapped_column(String(200), nullable=False)
+    voiceover_script: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    hypothesis: Mapped[str] = mapped_column(Text, nullable=False)
+    primary_kpi: Mapped[str] = mapped_column(String(120), nullable=False)
+    measurement_window: Mapped[str] = mapped_column(String(64), default="14 days", nullable=False)
+    status: Mapped[str] = mapped_column(String(32), default="Proposed", nullable=False)
+    generation_mode: Mapped[str] = mapped_column(String(40), default="template_demo_fallback", nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), nullable=False, index=True)
+

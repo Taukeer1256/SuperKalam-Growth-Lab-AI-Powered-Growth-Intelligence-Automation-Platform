@@ -16,6 +16,7 @@ from app.api import (
     reports,
     study_plan,
     system,
+    voice,
 )
 from app.core.config import get_settings
 from app.core.database import Base, SessionLocal, engine
@@ -66,6 +67,7 @@ def create_app() -> FastAPI:
     app.include_router(copilot.router)
     app.include_router(competitors.router)
     app.include_router(reports.router)
+    app.include_router(voice.router)
 
     return app
 

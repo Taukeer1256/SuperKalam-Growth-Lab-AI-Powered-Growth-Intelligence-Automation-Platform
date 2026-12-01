@@ -215,3 +215,246 @@ export interface ContentDraft {
   updated_at: string;
   fact_check_notice: string;
 }
+
+export async function apiUploadForm<T>(path: string, formData: FormData): Promise<T> {
+  const url = `${getApiBaseUrl()}${path}`;
+  const res = await fetch(url, {
+    method: "POST",
+    body: formData,
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    let detail = `Upload failed (${res.status})`;
+    try {
+      const errBody = await res.json();
+      detail = errBody.detail || JSON.stringify(errBody);
+    } catch {
+      // ignore non-json error body
+    }
+    throw new ApiError(detail, res.status);
+  }
+  return res.json() as Promise<T>;
+}
+
+export function getVoiceSessionId(): string {
+  if (typeof window === "undefined") return "ssr-voice-session";
+  const key = "growthlab-voice-session-id";
+  let existing = window.sessionStorage.getItem(key);
+  if (!existing) {
+    existing = `glv-${Math.random().toString(36).slice(2, 10)}`;
+    window.sessionStorage.setItem(key, existing);
+  }
+  return existing;
+}
+
+export async function trackVoiceEvent(
+  event_name: string,
+  properties: Record<string, unknown>
+): Promise<void> {
+  try {
+    await apiFetch("/api/events", {
+      method: "POST",
+      body: JSON.stringify({
+        event_name,
+        event_category: "voice_intelligence",
+        user_pseudo_id: getVoiceSessionId(),
+        channel_slug: "voice-studio",
+        properties,
+      }),
+    });
+  } catch {
+    // telemetry is strictly best-effort and non-blocking
+  }
+}
+
+export interface VoiceLanguageItem {
+  code: string;
+  name: string;
+  native_name: string;
+  region: string;
+  priority: boolean;
+  stt_supported: boolean;
+  tts_supported: boolean;
+  translate_supported: boolean;
+  code_mixed_supported: boolean;
+  tts_note: string;
+}
+
+export interface VoiceSpeakerOption {
+  id: string;
+  label: string;
+  style: string;
+}
+
+export interface VoiceLanguagesResponse {
+  languages: VoiceLanguageItem[];
+  speakers: VoiceSpeakerOption[];
+  auto_detect_code: string;
+  stt_modes: string[];
+  translation_models: Array<{ id: string; label: string; description: string }>;
+  limits: {
+    max_recording_seconds: number;
+    max_upload_bytes: number;
+    max_tts_chars_per_request: number;
+    max_tts_chars_per_chunk: number;
+    max_daily_requests: number;
+    max_session_requests: number;
+  };
+}
+
+export interface VoiceStatusResponse {
+  voice_enabled: boolean;
+  sarvam_configured: boolean;
+  provider_mode: "sarvam_live" | "demo_unavailable";
+  stt_model: string;
+  tts_model: string;
+  translation_model: string;
+  chat_model: string;
+  default_language: string;
+  max_recording_seconds: number;
+  max_daily_requests: number;
+  daily_requests_used: number;
+  daily_requests_remaining: number;
+  session_requests_limit: number;
+  status_message: string;
+  privacy_notice: string;
+}
+
+export interface TranscribeResponse {
+  transcript: string;
+  language_code: string;
+  language_probability: number | null;
+  mode: string;
+  model_used: string;
+  provider_mode: string;
+  latency_ms: number;
+  request_id: string | null;
+  warning: string | null;
+}
+
+export interface SynthesizeResponse {
+  audio_base64: string | null;
+  audio_mime_type: string;
+  duration_seconds: number;
+  character_count: number;
+  chunks_synthesized: number;
+  language_code: string;
+  speaker: string;
+  model_used: string;
+  provider_mode: "sarvam_live" | "browser_fallback" | "demo_unavailable";
+  cached: boolean;
+  latency_ms: number;
+  estimated_cost_inr: number;
+  fallback_notice: string | null;
+}
+
+export interface TranslateResponse {
+  original_text: string;
+  translated_text: string;
+  source_language_code: string;
+  target_language_code: string;
+  model_used: string;
+  style: string;
+  provider_mode: string;
+  cached: boolean;
+  latency_ms: number;
+  estimated_cost_inr: number;
+  fallback_notice: string | null;
+}
+
+export interface VoiceConversationResponse {
+  confirmed_transcript: string;
+  response_text_english: string;
+  response_text_localized: string;
+  target_language_code: string;
+  tts_supported_for_target: boolean;
+  audio_base64: string | null;
+  audio_mime_type: string;
+  audio_duration_seconds: number;
+  reasoning_mode: string;
+  translation_mode: string;
+  tts_mode: string;
+  disclaimer: string;
+  sources: string[];
+  latency_ms: number;
+}
+
+export interface VoiceFeedbackItem {
+  id: number;
+  user_pseudo_id: string;
+  consent_given: boolean;
+  language_code: string;
+  original_transcript: string;
+  english_translation: string;
+  edited_by_user: boolean;
+  category: string;
+  category_is_ai_estimate: boolean;
+  ai_summary: string;
+  ai_mode: string;
+  latency_ms: number;
+  created_at: string;
+}
+
+export interface RegionalCampaignItem {
+  id: number;
+  title: string;
+  language_code: string;
+  region: string;
+  channel: string;
+  target_audience: string;
+  asset_type: string;
+  headline: string;
+  body_copy: string;
+  cta: string;
+  voiceover_script: string;
+  hypothesis: string;
+  primary_kpi: string;
+  measurement_window: string;
+  status: string;
+  generation_mode: string;
+  created_at: string;
+}
+
+export interface VoiceAnalyticsData {
+  data_classification: string;
+  data_disclosure: string;
+  summary: {
+    total_voice_operations: number;
+    live_sarvam_requests: number;
+    cached_responses: number;
+    fallback_responses: number;
+    failed_requests: number;
+    avg_latency_ms: number;
+    total_audio_seconds: number;
+    total_estimated_cost_inr: number;
+    feedback_entries_count: number;
+    regional_campaigns_drafted: number;
+    daily_quota_used: number;
+    daily_quota_limit: number;
+  };
+  operation_breakdown: Array<{ operation: string; count: number }>;
+  language_breakdown: Array<{
+    language_code: string;
+    language_name: string;
+    requests: number;
+    avg_latency_ms: number;
+    audio_seconds: number;
+    share_pct: number;
+  }>;
+  voice_event_funnel: Record<string, number>;
+  recent_logs: Array<{
+    id: number;
+    feature_area: string;
+    operation_type: string;
+    language_code: string;
+    target_language_code: string | null;
+    model_used: string;
+    provider_mode: string;
+    status: string;
+    latency_ms: number;
+    audio_duration_sec: number;
+    estimated_cost_inr: number;
+    is_cached: boolean;
+    created_at: string;
+  }>;
+}

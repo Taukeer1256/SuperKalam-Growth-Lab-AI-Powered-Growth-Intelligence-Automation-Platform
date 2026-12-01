@@ -50,6 +50,14 @@ test.describe("GrowthLab Redesigned UI End-to-End Verification", () => {
       await expect(
         page.getByText("Benchmark Your UPSC Prelims Readiness in 5 Minutes")
       ).toBeVisible();
+
+      await page.goto("/voice-studio");
+      await expect(page.getByRole("heading", { name: "Sarvam Voice AI Studio", level: 2 })).toBeVisible();
+      const overflowVoiceMobile = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth
+      );
+      expect(overflowVoiceMobile).toBe(false);
+
       expect(pageErrors).toEqual([]);
       expect(consoleErrors).toEqual([]);
       return;
@@ -191,9 +199,10 @@ test.describe("GrowthLab Redesigned UI End-to-End Verification", () => {
     await page.getByRole("button", { name: /Generate 7-Day Plan/i }).click();
     await expect(page.getByText("Weekly objectives")).toBeVisible({ timeout: 10000 });
 
-    // 8. Growth Experiments (Drawer + Kanban + Table)
+    // 8. Growth Experiments (Drawer + Kanban + Table + Seeded Voice Experiments)
     await page.goto("/experiments");
     await expect(page.getByText("Free UPSC readiness assessment").first()).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText("Hindi voice-assisted onboarding").first()).toBeVisible({ timeout: 10000 });
     await page.getByRole("button", { name: /Free UPSC readiness assessment/i }).first().click();
     await expect(page.getByRole("dialog")).toBeVisible();
     await page.getByRole("button", { name: "Close drawer", exact: true }).click();
@@ -218,8 +227,8 @@ test.describe("GrowthLab Redesigned UI End-to-End Verification", () => {
     await page.goto("/copilot");
     await expect(page.getByRole("heading", { name: "AI growth copilot", level: 2 })).toBeVisible();
     await page.getByRole("button", { name: "Which acquisition channel performs best?", exact: true }).click();
-    await expect(page.getByRole("button", { name: "Ask", exact: true })).toBeVisible({ timeout: 15000 });
-    await expect(page.getByText(/Channel Performance Summary/i).first()).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole("button", { name: "Ask", exact: true })).toBeVisible({ timeout: 30000 });
+    await expect(page.getByText(/Channel Performance Summary/i).first()).toBeVisible({ timeout: 30000 });
     await page.screenshot({
       path: path.join(AFTER_SCREENSHOTS_DIR, "07-growth-copilot.png"),
       fullPage: true,
@@ -253,6 +262,56 @@ test.describe("GrowthLab Redesigned UI End-to-End Verification", () => {
     await page.goto("/settings");
     await expect(page.getByRole("heading", { name: "Workspace settings", level: 2 })).toBeVisible();
     await expect(page.getByText("Active AI mode")).toBeVisible({ timeout: 10000 });
+
+    // 17-22: Sarvam Voice Intelligence Modules (Voice Studio, Mentor, Translator, Feedback, Campaigns, Voice Analytics)
+    await page.goto("/voice-studio");
+    await expect(page.getByRole("heading", { name: "Sarvam Voice AI Studio", level: 2 })).toBeVisible();
+    await expect(page.getByText("Supported Indian Language Capability Matrix")).toBeVisible();
+    await expect(page.getByRole("cell", { name: /Maithili/ })).toBeVisible();
+    await page.getByRole("button", { name: /Generate Audio/i }).click();
+    await expect(page.getByRole("button", { name: /Play/i }).first()).toBeVisible({ timeout: 15000 });
+    await page.screenshot({
+      path: path.join(AFTER_SCREENSHOTS_DIR, "10-voice-studio.png"),
+      fullPage: true,
+    });
+
+    await page.goto("/voice-mentor");
+    await expect(page.getByRole("heading", { name: "Multilingual AI Voice Mentor", level: 2 })).toBeVisible();
+    await expect(page.getByText(/Not an official SuperKalam mentor/i)).toBeVisible();
+    await page.getByRole("button", { name: /GrowthLab · Activation/i }).click();
+    await page.getByRole("button", { name: /Ask Mentor/i }).click();
+    await expect(page.getByText(/Mentor Reply Audio/i).first()).toBeVisible({ timeout: 45000 });
+    await page.screenshot({
+      path: path.join(AFTER_SCREENSHOTS_DIR, "11-voice-mentor.png"),
+      fullPage: false,
+    });
+
+    await page.goto("/voice-translator");
+    await expect(page.getByRole("heading", { name: "Multilingual Voice Translator", level: 2 })).toBeVisible();
+    await page.getByRole("button", { name: /Translate with Sarvam AI/i }).click();
+    await expect(page.getByText(/sarvam-translate|pass-through|mayura/i).first()).toBeVisible({ timeout: 15000 });
+
+    await page.goto("/voice-feedback");
+    await expect(page.getByRole("heading", { name: "Opt-In Multilingual Voice Feedback", level: 2 })).toBeVisible();
+    await page.getByRole("button", { name: /Hinglish Onboarding Friction/i }).click();
+    await page.getByRole("checkbox").last().check();
+    await page.getByRole("button", { name: /Submit Consent-Verified Feedback/i }).click();
+    await expect(page.getByText(/AI Theme Estimate:/i).first()).toBeVisible({ timeout: 15000 });
+
+    await page.goto("/campaigns");
+    await expect(page.getByRole("heading", { name: "Regional Growth Campaigns (Proposed)", level: 2 })).toBeVisible();
+    await page.getByRole("button", { name: /Create Proposed Campaign Draft/i }).click();
+    await expect(page.getByText("Proposed").first()).toBeVisible({ timeout: 15000 });
+
+    await page.goto("/voice-analytics");
+    await expect(page.getByRole("heading", { name: "Voice Intelligence Analytics", level: 2 })).toBeVisible();
+    await expect(page.getByText(/REAL OBSERVED INTERACTION TELEMETRY/i)).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText("Recent Voice API Operations Log")).toBeVisible({ timeout: 15000 });
+    await page.waitForTimeout(350);
+    await page.screenshot({
+      path: path.join(AFTER_SCREENSHOTS_DIR, "12-voice-analytics.png"),
+      fullPage: true,
+    });
 
     expect(pageErrors, `Uncaught page errors: ${pageErrors.join("; ")}`).toEqual([]);
     expect(consoleErrors, `Console errors: ${consoleErrors.join("; ")}`).toEqual([]);

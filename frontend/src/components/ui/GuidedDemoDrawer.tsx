@@ -25,7 +25,7 @@ const DEMO_STEPS = [
     title: "Review Prioritized Growth Experiments",
     route: "/experiments",
     summary:
-      "Browse all 15 ICE-ranked Proposed experiments (none claimed as executed) in Table or Kanban view with detail drawers.",
+      "Browse all 21 ICE-ranked Proposed experiments (none claimed as executed) in Table or Kanban view with detail drawers.",
   },
   {
     step: "04",
@@ -43,6 +43,13 @@ const DEMO_STEPS = [
   },
   {
     step: "06",
+    title: "Experience Multilingual Voice AI (Sarvam)",
+    route: "/voice-studio",
+    summary:
+      "Test real-time Indian-language STT (saaras:v4), Bulbul TTS synthesis, AI Voice Mentor, code-mixed Hinglish translation, and Voice Analytics.",
+  },
+  {
+    step: "07",
     title: "Review the 30-Day Growth Strategy",
     route: "/strategy",
     summary:
@@ -83,7 +90,7 @@ export function GuidedDemoDrawer({
               <CheckCircle2 className="h-3.5 w-3.5 text-[#34D399]" /> Implemented
             </div>
             <p className="text-[11px] text-muted-foreground">
-              16 working modules, 35-item UPSC quiz bank, A/B SciPy math, study plans, n8n blueprints.
+              22 working modules, Sarvam multilingual voice AI, 35-item UPSC quiz bank, A/B math, study plans.
             </p>
           </div>
           <div className="rounded-lg border border-border bg-elevated/50 p-3 space-y-1">
