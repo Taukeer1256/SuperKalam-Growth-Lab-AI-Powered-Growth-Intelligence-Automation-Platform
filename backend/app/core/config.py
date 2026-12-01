@@ -26,6 +26,7 @@ class Settings(BaseSettings):
     ENABLE_EXTERNAL_RESEARCH: bool = False
 
     CORS_ORIGINS: str = "http://localhost:3000,http://127.0.0.1:3000"
+    CORS_ORIGIN_REGEX: str = ""
     RATE_LIMIT_PER_MINUTE: int = 180
     MAX_REQUEST_BODY_BYTES: int = 1_048_576  # 1 MB
 

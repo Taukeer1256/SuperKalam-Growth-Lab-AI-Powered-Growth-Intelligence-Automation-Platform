@@ -280,3 +280,40 @@ def test_copilot_competitors_reports_and_automations(client):
     )
     assert blocked.status_code == 201
     assert blocked.json()["status"] == "blocked_no_consent"
+
+
+def test_read_only_mode_blocks_admin_writes_allows_calculators(client, monkeypatch):
+    from app.core.config import get_settings
+
+    settings = get_settings()
+    monkeypatch.setattr(settings, "READ_ONLY_MODE", True)
+
+    # Admin write blocked
+    blocked_exp = client.post(
+        "/api/experiments",
+        json={
+            "name": "Blocked Write",
+            "objective": "Test read only",
+            "problem_statement": "Test",
+            "hypothesis": "Test",
+            "funnel_stage": "Acquisition",
+            "target_audience": "All",
+            "primary_metric": "CVR",
+            "impact_score": 5,
+            "confidence_score": 5,
+            "ease_score": 5,
+        },
+    )
+    assert blocked_exp.status_code == 403
+
+    # Stateless A/B calculator remains allowed
+    ok_ab = client.post(
+        "/api/ab-test/calculate",
+        json={
+            "control_visitors": 1000,
+            "control_conversions": 50,
+            "variant_visitors": 1000,
+            "variant_conversions": 70,
+        },
+    )
+    assert ok_ab.status_code == 200

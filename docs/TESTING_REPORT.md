@@ -4,7 +4,7 @@ All test suites below were executed directly against the final source code (`e:\
 
 ## 1. Backend API & Domain Logic Suite (`pytest`)
 - **Command**: `cd backend && .\.venv\Scripts\python.exe -m pytest -v`
-- **Result**: **8 passed, 0 failed** in `14.82s`
+- **Result**: **9 passed, 0 failed** in `13.61s`
 - **Coverage Verified**:
   1. `test_health_endpoint` — verifies DB connection and `demo_mode: true`.
   2. `test_overview_metrics_calculated_and_synthetic` — validates all 16 executive KPIs, synthetic labeling, and verifies `signup_conversion_rate == signups / visitors * 100`.
@@ -14,6 +14,7 @@ All test suites below were executed directly against the final source code (`e:\
   6. `test_assessment_start_score_and_event_tracking` — tests balanced 14-question sampling across 7 UPSC subjects, scoring, disclaimer enforcement, and event tracking (`POST /api/events`).
   7. `test_content_generation_fallback_and_study_plan` — checks `/api/ai/status`, content draft creation with `pending_review` gate and demo fallback labeling, and 7-day study plan generation.
   8. `test_copilot_competitors_reports_and_automations` — tests metric-grounded Growth Copilot, 6 competitor records, Markdown report generation/export, 5 n8n workflow blueprints, and `blocked_no_consent` guardrail.
+  9. `test_read_only_mode_blocks_admin_writes_allows_calculators` — verifies `READ_ONLY_MODE=true` blocks admin database mutations (`403`) while allowing stateless calculators (`200`).
 
 ## 2. Frontend Static Analysis, Unit Tests & Production Build
 - **TypeScript (`npm run typecheck`)**: Passed (`tsc --noEmit`, 0 errors).

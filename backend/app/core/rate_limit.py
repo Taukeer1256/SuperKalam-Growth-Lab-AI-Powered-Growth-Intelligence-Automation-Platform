@@ -31,6 +31,25 @@ class SecurityAndRateLimitMiddleware(BaseHTTPMiddleware):
             except ValueError:
                 return JSONResponse(status_code=400, content={"detail": "Invalid Content-Length header."})
 
+        if self.settings.READ_ONLY_MODE and request.method in ("POST", "PUT", "PATCH", "DELETE"):
+            # Allow stateless calculators & isolated public assessment demo flows; block admin/catalog mutations
+            allowed_demo_paths = {
+                "/api/analytics/simulate",
+                "/api/ab-test/calculate",
+                "/api/assessment/start",
+                "/api/assessment/submit",
+            }
+            if request.url.path not in allowed_demo_paths:
+                return JSONResponse(
+                    status_code=403,
+                    content={
+                        "detail": (
+                            "Public portfolio demo is running in READ_ONLY_MODE. "
+                            "Interactive calculators and the UPSC Readiness Assessment remain enabled; database edits are disabled."
+                        )
+                    },
+                )
+
         client_ip = request.client.host if request.client else "unknown"
         now = time.monotonic()
         window_seconds = 60.0
